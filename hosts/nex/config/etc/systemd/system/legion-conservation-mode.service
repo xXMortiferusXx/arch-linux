@@ -1,10 +1,19 @@
 [Unit]
-Description=Lenovo Legion Battery Conservation Mode (60%)
-After=systemd-modules-load.service
+Description=Lenovo Legion: 60%-Ladegrenze einmalig an UPower uebergeben
+Documentation=man:upower(1)
+# UPower besitzt die Ladegrenze (ChargeThresholdEnable) und merkt sich den
+# Zustand in /var/lib/upower/charging-threshold-status. Damit die GUI
+# (Noctalia -> Energie) den Schalter korrekt anzeigt, darf hier NICHT mehr
+# direkt in /sys/.../conservation_mode geschrieben werden.
+After=upower.service
+Wants=upower.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/bin/legion-conservation-mode
+# Nur beim allerersten Start (kein gespeicherter UPower-Zustand): 60% setzen.
+# Danach ist die Wahl des Nutzers in Noctalia massgeblich und bleibt erhalten.
+ConditionPathExists=!/var/lib/upower/charging-threshold-status
+ExecStart=/usr/local/bin/legion-conservation-mode on
 RemainAfterExit=yes
 
 [Install]

@@ -404,6 +404,8 @@ sudo mount -o subvol=@ /dev/nbd0p2 /mnt/t   # + /dev/nbd0p1 → /mnt/t/boot
 ## 12. Nützliche Befehle auf dem Zielsystem
 
 ```bash
+legion-conservation-mode status     # Akku-Ladegrenze (UPower/Noctalia)
+legion-conservation-mode toggle     # 60 % <-> 100 % (auch im Energie-Panel)
 sudo arch-apply                     # aktuellen main-Stand der Configs einspielen
 sudo arch-apply --verify            # nur prüfen (0 Abweichungen = sauber)
 sudo arch-apply --restore last      # letzten Apply zurückrollen

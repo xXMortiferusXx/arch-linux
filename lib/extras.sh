@@ -490,6 +490,9 @@ extras_services() {
   fi
 
   if [ "${LAPTOP:-1}" = 1 ]; then
+    # Setzt die 60%-Grenze einmalig ueber UPower (ConditionPathExists: nur wenn
+    # UPower noch keinen Zustand gespeichert hat). Danach ist Noctalia
+    # (Energie-Panel) massgeblich - siehe legion-conservation-mode.
     arch-chroot "$TARGET" systemctl enable legion-conservation-mode.service >/dev/null 2>&1 \
       || ui_warn "legion-conservation-mode.service nicht aktivierbar"
   fi
