@@ -70,6 +70,7 @@ cpupower
 nftables
 archlinux-contrib
 pacman-contrib
+reflector
 cifs-utils
 samba
 gvfs

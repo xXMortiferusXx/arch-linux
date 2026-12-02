@@ -122,6 +122,10 @@ SNAPPER_CONFIGS="root"
 CONF
 
   arch-chroot "$TARGET" systemctl enable snapper-cleanup.timer
+  # Mirrorliste nach Rate sortieren (config in shared/config/etc/xdg/reflector,
+  # Boot-Drop-in 3 min in shared/config/etc/systemd/system/reflector.timer.d)
+  arch-chroot "$TARGET" systemctl enable reflector.timer >/dev/null 2>&1 \
+    || ui_warn "reflector.timer nicht aktivierbar"
   arch-chroot "$TARGET" systemctl disable snapper-timeline.timer >/dev/null 2>&1 || true
 
   # Snapshot-Booteintraege: grub-btrfs baut das GRUB-Menue, snapper-support
