@@ -6,21 +6,22 @@ Zweck: Version, Config-Stand und Upstream-Änderungen für den **Arch-Port**
 > Die NixOS-Version liegt separat unter `xXMortiferusXx/nix-config/umbriel.md`.
 > Dort steht der **NixOS-Pin**; hier steht der **Arch-Stand**. Nicht vermischen.
 
-## Stand 2026-11-24
+## Stand 2026-12-02
 
 | | |
 |---|---|
-| Arch-Paket | `umbriel-git 1:0.1.0.r1672.a909081-1` (chaotic/AUR, via paru) |
-| Binary | `umbriel 0.1.0 (a909081a934a)` |
-| Upstream `main` | `a909081a934a` |
-| Upstream `cachix` | `a909081a934a` (identisch mit `main`) |
+| Arch-Paket | `umbriel-git 1:0.1.0.r1755.a01c6b6-1` (chaotic, via paru) |
+| Binary | `umbriel 0.1.0 (a01c6b6d0366)` |
+| Upstream `main` | `a01c6b6d0366` |
+| Upstream `cachix` | `a01c6b6d0366` |
 | Config-Validierung | `umbriel config validate` → `config: ok` |
 | Shader-Effekte | deaktiviert (Versuch 2026-11-24 verworfen) |
-| NixOS-Pin | `2572005a9fe5505618f783534ca0ca6d0e745090` (15.11., revCount 1581) |
-| Abstand | **91 Commits** hinter Arch/Upstream |
+| NixOS-Lock | `3bb6616` (revCount 1653, nix-config `flake.lock`) |
+| Abstand | NixOS-Lock ist **102 Commits** hinter Arch/Upstream |
 
-Unser Arch-Binary ist damit **exakt der aktuelle Upstream-HEAD**; es gibt
-derzeit kein neueres Umbriel.
+Unser Arch-Binary ist **exakt der aktuelle Upstream-HEAD**; es gibt derzeit
+kein neueres Umbriel. Die AUR-Version ist veraltet (r1225), chaotic ist
+aktuell.
 
 ## Config-Pfade
 
@@ -58,6 +59,25 @@ Arch-Unterschiede:
   `match`-Keys werden verworfen; Include-/Reload-Fixes.
 - Viele Layout-/Render-/Fokus-/Output-Fixes (Titlebar-Rundungen, maximierte
   Floats, Tab-Gruppen, Touch/Pad, Frame-Retries).
+
+## Neu seit `a909081` (83 Commits, Stand 2026-12-02)
+
+Features (Rest sind Fixes/Performance):
+
+- **`[input.focus] refocus_raises`** (`false`): Refokussierte Fenster (Workspace-/
+  Output-Wechsel, Layer schließen) werden nur fokussiert, nicht angehoben.
+- **Output-Modi `highest_refresh` / `highest_resolution`**: automatische
+  Moduswahl statt fester Auflösung (wir setzen Modi explizit – nicht nötig).
+- **`match.is_maximized`** und **Fullscreen-Match** in Window-Rules.
+- **Animation**: Crossfade bei Fenster-Resizes, gerastete Keybind-Schritte.
+- **dinit-Sessions** (für uns irrelevant, wir sind auf systemd).
+- Performance: Scratch-Pool/Cache-Eviction im FX-Renderer, gefused Blur,
+  Spring-Tails bei 8-bit, Blur-Stalls, VRR-/HDR-Page-Flip-Retries.
+
+**Empfehlung:** keine Config-Änderung nötig. `refocus_raises = true` ist
+Geschmackssache (Fenster werden dann beim Zurückwechseln nicht angehoben);
+`highest_refresh` wäre eine Alternative zu den festen `mode`-Angaben in
+`display.toml`, bringt bei unseren festen Panels aber nichts.
 
 ## Effekte: `appearance` vs. `[effects]`
 
@@ -146,3 +166,8 @@ Anschließend beide Hosts validieren und diese Datei fortschreiben.
 - **2026-11-24 (QEMU)**: Lion-Erstboot mit `a909081`; Greeter läuft,
   `umbriel config validate` = `config: ok`; grafischer Login headless nicht
   durchgeklickt.
+
+- **2026-12-02**: Arch `a01c6b6` = Upstream-HEAD (r1755); NixOS-Lock `3bb6616`
+  (102 Commits zurück). `config: ok`, keine Migration. Neu: `refocus_raises`,
+  `highest_refresh`/`highest_resolution`, `match.is_maximized`/Fullscreen,
+  Resize-Crossfade, FX-Performance. Nichts davon erfordert Config-Änderungen.
