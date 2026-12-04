@@ -1,0 +1,32 @@
+#!/bin/sh
+# Xwayland erbt das Tastaturlayout nicht von Umbriel und startet mit "us".
+# X11-Clients (Proton/Wine, manche Spiele) sehen dadurch ein US-Layout (Z/Y
+# vertauscht). Dieses Skript setzt das Layout auf DE, sobald der X-Server
+# erreichbar ist.
+#
+# Wird ueber [general] autostart in ~/.config/umbriel/config.toml gestartet:
+#   autostart = ["noctalia", "xwayland-keyboard-de"]
+#
+# Bewusst kein Hintergrunddienst: laeuft einmal beim Session-Start, setzt das
+# Layout und beendet sich. Wenn Xwayland spaeter neu startet, muss das Skript
+# erneut laufen (dann z. B. manuell `xwayland-keyboard-de`).
+set -u
+
+LAYOUT="${XWAYLAND_KEYBOARD_LAYOUT:-de}"
+TRIES=60          # 60 * 0.25 s = 15 s auf Xwayland warten
+
+i=0
+while [ "$i" -lt "$TRIES" ]; do
+    # Ohne DISPLAY oder ohne Xwayland-Socket schlaegt setxkbmap fehl -> warten.
+    if command -v setxkbmap >/dev/null 2>&1 &&
+       [ -n "${DISPLAY:-}" ] &&
+       setxkbmap -layout "$LAYOUT" >/dev/null 2>&1; then
+        exit 0
+    fi
+    i=$((i + 1))
+    sleep 0.25
+done
+
+# Kein Xwayland/kein setxkbmap: kein harter Fehler, Wayland-Clients sind
+# davon nicht betroffen.
+exit 0

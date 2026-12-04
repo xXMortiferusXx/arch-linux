@@ -24,7 +24,7 @@ files = [
 
 [general]
 xwayland = true
-autostart = ["noctalia"]
+autostart = ["noctalia", "xwayland-keyboard-de"]
 show_cheatsheet = false
 focus_on_activate = false
 honor_restored_maximize = false
