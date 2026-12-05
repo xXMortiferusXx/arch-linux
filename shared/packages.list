@@ -36,6 +36,8 @@ colord
 cups
 cups-pk-helper
 cups-browsed
+# CUPS-Filter fuer IPP-Everywhere-Drucker (PDF/PS -> Apple Raster)
+ghostscript
 sane
 sane-airscan
 tumbler
