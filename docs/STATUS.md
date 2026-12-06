@@ -1,6 +1,6 @@
 # Status & Übergabe – Arch-Linux-Port
 
-Stand: 2026-11-24. Diese Datei ist als Einstiegspunkt gedacht: Wer (auch ich
+Stand: 2026-12-06. Diese Datei ist als Einstiegspunkt gedacht: Wer (auch ich
 später) hier weiterarbeitet, soll nach dem Lesen wissen, wie der Port aufgebaut
 ist, was schon verifiziert wurde, welche Fallstricke es gibt und was offen ist.
 
@@ -278,7 +278,7 @@ eigenes Repo.
 | `flatpak` (benny/lion) | Flatpak + Bazaar + Flathub, Auto-Update + Key-Refresh | ✅ lion |
 | `btrfs`-Modul (Scrub/Balance) | Timer | ✅ |
 | `fstrim`, `chrony`, `resolved`, `iwd`, `wireless-regdb`, `avahi`, `fwupd`, `smartd`, `colord`, `irqbalance`, `upower`, `udisks2`, `bluetooth`, `logrotate`, `acpid` | systemd-Units/Pakete | ✅ |
-| `firewall` | `nftables.conf` pro Host | ✅ (IPv4/IPv6, DHCP/mDNS/ICMP, SSH nur LAN bei lion, Sunshine bei nex) |
+| `firewall` | `nftables.conf` pro Host | ✅ (IPv4/IPv6, DHCP/mDNS/ICMP, SSH nur LAN bei lion, Sunshine bei nex, eingehend `app.slice` für UPnP-Spiele) |
 
 ## 8. Bewusste Entscheidungen / Abweichungen
 

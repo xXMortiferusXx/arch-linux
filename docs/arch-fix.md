@@ -1037,3 +1037,42 @@ Damit Neuinstallationen den Stand der drei Hosts abbilden:
   Aktualkopie nach `$HOME`.
 - `shared/packages.list`: `speedtest-cli` entfernt, `opencode` nur bei
   `nex`/`benny`.
+
+## 16. UPnP-Spiele: eingehend für `app.slice` (2026-12-06)
+
+**Problem:** Die Host-Firewall hat `policy drop`. UPnP öffnet nur die
+FritzBox; die weitergeleiteten Pakete wurden am Host verworfen. SSDP war
+bereits per `udp sport 1900 accept` gefixt, eingehende Spiel-Verbindungen
+fehlten aber.
+
+**Regel** in `hosts/*/config/etc/nftables.conf` (alle drei Hosts, UID 1000):
+
+```
+socket cgroupv2 level 4 "user.slice/user-1000.slice/user@1000.service/app.slice" accept
+```
+
+- Gilt für IPv4 und IPv6.
+- Erlaubt eingehend nur Sockets aus der Desktop-Sitzung (`app.slice`);
+  Systemdienste (`sshd` usw.) liegen außerhalb und bleiben gesperrt.
+- `level 4` trifft `…/user@1000.service/app.slice` und alle darunter
+  liegenden Scopes (Steam, Heroic, Lutris, Bedrock/Wine, …).
+
+**Verifiziert auf nex (2026-12-06):**
+
+- TCP und UDP von lion (192.168.178.21) an einen Listener in `app.slice`:
+  HTTP 200 bzw. UDP-Echo.
+- Gegenprobe: Listener in `system.slice` → TCP-Timeout, UDP keine Antwort.
+- `nft` 1.1.7, Kernel 7.3.6.
+
+**FritzBox:** Die 6690 Cable kann IPv4 (`WANIPConnection:1`) und IPv6
+(`WANIPv6FirewallControl:1`, `InboundPinholeAllowed=1`). Kein Exposed Host
+nötig; die Box bleibt die Grenze nach außen. IPv6-Pinholes setzen voraus,
+dass das Spiel sie selbst anfordert – sonst bleibt es bei einer manuellen
+Ausnahme.
+
+**Ausnahmen:** Spiele ohne UPnP (z. B. Minecraft Bedrock bei direkter
+IP-Verbindung) brauchen weiterhin eine manuelle Freigabe in der Box
+(UDP 19132). Xbox-Live-Multiplayer läuft über Relays und braucht nichts.
+
+**Deploy:** `apply-config` bzw. `arch-apply`, danach
+`sudo nft -f /etc/nftables.conf` – apply-config startet keine Dienste neu.
