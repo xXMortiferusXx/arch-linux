@@ -6,22 +6,35 @@ Zweck: Version, Config-Stand und Upstream-Änderungen für den **Arch-Port**
 > Die NixOS-Version liegt separat unter `xXMortiferusXx/nix-config/umbriel.md`.
 > Dort steht der **NixOS-Pin**; hier steht der **Arch-Stand**. Nicht vermischen.
 
-## Stand 2026-12-02
+## Stand 2026-12-06
 
 | | |
 |---|---|
-| Arch-Paket | `umbriel-git 1:0.1.0.r1755.a01c6b6-1` (chaotic, via paru) |
-| Binary | `umbriel 0.1.0 (a01c6b6d0366)` |
-| Upstream `main` | `a01c6b6d0366` |
-| Upstream `cachix` | `a01c6b6d0366` |
+| Arch-Paket | `umbriel-git 1:0.1.0.r1874.7964e21-1` (chaotic-aur) |
+| Binary | `umbriel 0.1.0 (7964e21efd8d)` |
+| Upstream `main` | `2ef6eb88` |
 | Config-Validierung | `umbriel config validate` → `config: ok` |
 | Shader-Effekte | deaktiviert (Versuch 2026-11-24 verworfen) |
-| NixOS-Lock | `3bb6616` (revCount 1653, nix-config `flake.lock`) |
-| Abstand | NixOS-Lock ist **102 Commits** hinter Arch/Upstream |
+| NixOS-Pin | nur Referenz: `3bb6616` (nix-config, Stand 2026-12-02) |
 
-Unser Arch-Binary ist **exakt der aktuelle Upstream-HEAD**; es gibt derzeit
-kein neueres Umbriel. Die AUR-Version ist veraltet (r1225), chaotic ist
-aktuell.
+Unser Arch-Binary ist **4 Commits hinter `main`** (Stand 2026-12-06).
+`chaotic-aur` hat noch nicht neu gebaut (Sync-Version = installiert); das
+Update kommt mit dem nächsten Rebuild. AUR `umbriel-git` ist weiterhin
+veraltet (r1225) und nicht verwenden.
+
+## Neu im Upstream seit `7964e21`
+
+- `846492cd` fix(layout): keep row heights when a window leaves a column or a
+  drag is cancelled
+- `bb5cc734` feat(shortcuts): support reviewed assignment changes (#1019)
+- `b8c5bfd4` chore(flake): update flake.lock
+- `2ef6eb88` feat(animation): animate floating-window minimize and restore (#733)
+
+Dazu im Umfeld (chaotic-aur ebenfalls noch nicht rebuildet):
+
+- Portal `62bb0456`: feat(shortcuts): add application shortcut editor (#36)
+- Noctalia `20a15df6`/`bd4a9546`: Theme-Template-Hooks nur bei
+  Output-Änderungen; Super-Shortcut-Recording (opt-in).
 
 ## Config-Pfade
 
@@ -131,9 +144,8 @@ jetzigen Stand: **keine Config-Änderung nötig.**
 umbriel --version
 umbriel config validate
 
-# 2) Upstream-Refs
-git ls-remote https://github.com/noctalia-dev/umbriel.git \
-  refs/heads/main refs/heads/cachix
+# 2) Upstream-Ref (main; cachix ist NixOS-only und hier irrelevant)
+git ls-remote https://github.com/noctalia-dev/umbriel.git refs/heads/main
 
 # 3) Commits seit dem letzten Stand
 curl -fsSL "https://api.github.com/repos/noctalia-dev/umbriel/compare/<ALT>...<NEU>" \
@@ -153,6 +165,10 @@ Anschließend beide Hosts validieren und diese Datei fortschreiben.
 
 ## Historie
 
+- **2026-12-06**: Check; installiert `7964e21`, upstream `main` `2ef6eb88`
+  (4 Commits). Neu: Layout-Fix, Shortcut-Editor (Portal), Animation für
+  Floating-Minimize/Restore. `config: ok`; keine Config-Änderung nötig.
+  `chaotic-aur` noch nicht rebuildet.
 - **2026-11-24 (Effekt-Versuch, verworfen)**: `pulse-bright` + `glow-subtle`
   getestet; der Cursor-Halo trieb die iGPU bei 165 Hz auf ~65 %, mit
   `max_fps=30` blieben ~24 %. Wegen unverhältnismäßiger Last live und im Repo
