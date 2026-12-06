@@ -1045,7 +1045,8 @@ FritzBox; die weitergeleiteten Pakete wurden am Host verworfen. SSDP war
 bereits per `udp sport 1900 accept` gefixt, eingehende Spiel-Verbindungen
 fehlten aber.
 
-**Regel** in `hosts/*/config/etc/nftables.conf` (alle drei Hosts, UID 1000):
+**Regel:** eine Hilfskette `appslice` im `inet filter`-Table, in die die
+`input`-Kette springt. Befüllt wird sie beim Login mit (alle Hosts, UID 1000):
 
 ```
 socket cgroupv2 level 4 "user.slice/user-1000.slice/user@1000.service/app.slice" accept
@@ -1057,11 +1058,29 @@ socket cgroupv2 level 4 "user.slice/user-1000.slice/user@1000.service/app.slice"
 - `level 4` trifft `…/user@1000.service/app.slice` und alle darunter
   liegenden Scopes (Steam, Heroic, Lutris, Bedrock/Wine, …).
 
+**Wichtig – nicht direkt in `nftables.conf`:** `nft` löst den cgroup-Pfad
+beim Laden in eine cgroup-ID auf. Beim Boot existiert `app.slice` noch
+nicht; dadurch scheiterte `nftables.service` mit
+`Could not parse cgroupsv2 path` – und die **komplette Firewall blieb aus**
+(2026-12-06). Außerdem ändert sich die ID bei jedem neuen Login.
+
+Deshalb:
+
+- `nftables.conf` legt nur die leere Kette `appslice` + `jump appslice` an.
+- `/usr/local/bin/nft-appslice` flusht die Kette und setzt die Regel neu.
+- `nftables-appslice.path` (`PathExists` auf `…/app.slice`) startet den
+  Helper beim Login – ohne Timer oder Daemon.
+- Drop-in `nftables.service.d/10-appslice.conf`: `RemainAfterExit=yes`,
+  `ExecStartPost` (falls die Session schon existiert) und `ExecReload`
+  (Basisregeln + app.slice-Regel).
+
 **Verifiziert auf nex (2026-12-06):**
 
 - TCP und UDP von lion (192.168.178.21) an einen Listener in `app.slice`:
   HTTP 200 bzw. UDP-Echo.
 - Gegenprobe: Listener in `system.slice` → TCP-Timeout, UDP keine Antwort.
+- `systemctl reload nftables` und erneutes Auslösen der Path-Unit stellen
+  die Regel korrekt wieder her.
 - `nft` 1.1.7, Kernel 7.3.6.
 
 **FritzBox:** Die 6690 Cable kann IPv4 (`WANIPConnection:1`) und IPv6
@@ -1074,8 +1093,10 @@ Ausnahme.
 IP-Verbindung) brauchen weiterhin eine manuelle Freigabe in der Box
 (UDP 19132). Xbox-Live-Multiplayer läuft über Relays und braucht nichts.
 
-**Deploy:** `apply-config` bzw. `arch-apply`, danach
-`sudo nft -f /etc/nftables.conf` – apply-config startet keine Dienste neu.
+**Deploy:** `apply-config` bzw. `arch-apply`, danach einmalig
+`sudo systemctl enable --now nftables-appslice.path` und
+`sudo systemctl restart nftables`. Spätere Änderungen über
+`sudo systemctl reload nftables` (nicht mehr direkt `nft -f`).
 
 ## 17. GRUB-Theme: Schriften ohne Leerzeichen (2026-12-06)
 

@@ -1,0 +1,8 @@
+[Unit]
+Description=nftables: eingehend fuer Desktop-app.slice
+After=nftables.service
+ConditionPathExists=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/nft-appslice

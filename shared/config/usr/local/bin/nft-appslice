@@ -1,0 +1,21 @@
+#!/bin/sh
+# Laedt die app.slice-Regel in die nftables-Kette "appslice".
+# nft loest den cgroup-Pfad beim Laden in eine cgroup-ID auf: existiert
+# app.slice noch nicht (frueher Boot) oder wurde die User-Session neu
+# gestartet (neue ID), muss die Regel neu gesetzt werden.
+set -eu
+
+CG_PATH=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice
+
+if ! nft list chain inet filter appslice >/dev/null 2>&1; then
+    echo "nftables: Kette 'appslice' fehlt (nftables.conf nicht geladen?)" >&2
+    exit 1
+fi
+
+# Beim Boot (ExecStartPost) gibt es noch keine User-Session.
+[ -d "$CG_PATH" ] || exit 0
+
+nft -f - <<'EOF'
+flush chain inet filter appslice
+add rule inet filter appslice socket cgroupv2 level 4 "user.slice/user-1000.slice/user@1000.service/app.slice" accept
+EOF
