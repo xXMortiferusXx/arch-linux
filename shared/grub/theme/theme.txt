@@ -1,6 +1,7 @@
 # GRUB-Theme "Unholy Angels" – schlicht, dunkel, passend zu background.png.
 # Schriftgroessen werden beim Install aus DejaVu Sans erzeugt
-# (lib/boot.sh: grub-mkfont -> "DejaVu Sans Regular 22.pf2").
+# (lib/boot.sh: grub-mkfont -> DejaVuSans-Regular-22.pf2; der interne
+# Fontname bleibt "DejaVu Sans Regular 22").
 
 desktop-image: "background.png"
 desktop-color: "#0a0c0f"

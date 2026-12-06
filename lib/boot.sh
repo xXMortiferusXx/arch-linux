@@ -35,19 +35,22 @@ install_boot() {
     install -m 644 "$theme_src/background.png" "$theme_dir/background.png"
     install -m 644 "$theme_src/theme/theme.txt" "$theme_dir/theme.txt"
 
-    # Schriften aus DejaVu erzeugen; die Dateinamen muessen exakt zu den
-    # Namen in theme.txt passen. Ohne ttf-dejavu: Standardschrift nutzen.
+    # Schriften aus DejaVu erzeugen. Dateinamen bewusst OHNE Leerzeichen:
+    # GRUBs 00_header ruft grub-mkrelpath ungequotet auf, sonst entstehen
+    # leere "loadfont ($root)"-Zeilen und das Theme faellt auf Unifont
+    # zurueck. Der interne PFF2-Name (aus der TTF) bleibt "DejaVu Sans
+    # Regular 22" usw., deshalb passt theme.txt weiterhin.
     if arch-chroot "$TARGET" test -f /usr/share/fonts/TTF/DejaVuSans.ttf; then
       arch-chroot "$TARGET" grub-mkfont -s 22 \
-        -o "/boot/grub/themes/unholy-angels/DejaVu Sans Regular 22.pf2" \
+        -o "/boot/grub/themes/unholy-angels/DejaVuSans-Regular-22.pf2" \
         /usr/share/fonts/TTF/DejaVuSans.ttf
       # theme.txt nutzt fuer message-font zusaetzlich DejaVu Sans 16.
       arch-chroot "$TARGET" grub-mkfont -s 16 \
-        -o "/boot/grub/themes/unholy-angels/DejaVu Sans Regular 16.pf2" \
+        -o "/boot/grub/themes/unholy-angels/DejaVuSans-Regular-16.pf2" \
         /usr/share/fonts/TTF/DejaVuSans.ttf
       if arch-chroot "$TARGET" test -f /usr/share/fonts/TTF/DejaVuSansMono.ttf; then
         arch-chroot "$TARGET" grub-mkfont -s 16 \
-          -o "/boot/grub/themes/unholy-angels/DejaVu Sans Mono Regular 16.pf2" \
+          -o "/boot/grub/themes/unholy-angels/DejaVuSansMono-Regular-16.pf2" \
           /usr/share/fonts/TTF/DejaVuSansMono.ttf
       else
         sed -i '/^terminal-font:/d' "$theme_dir/theme.txt"

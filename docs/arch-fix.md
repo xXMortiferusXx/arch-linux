@@ -1076,3 +1076,35 @@ IP-Verbindung) brauchen weiterhin eine manuelle Freigabe in der Box
 
 **Deploy:** `apply-config` bzw. `arch-apply`, danach
 `sudo nft -f /etc/nftables.conf` – apply-config startet keine Dienste neu.
+
+## 17. GRUB-Theme: Schriften ohne Leerzeichen (2026-12-06)
+
+**Symptom:** `grub-mkconfig` meldet:
+
+```
+grub-mkrelpath: Fehler: Kanonischer Pfad von »…/themes/unholy-angels/DejaVu«
+konnte nicht ermittelt werden.
+```
+
+Die erzeugte `grub.cfg` enthält leere `loadfont ($root)`-Zeilen, und das Theme
+zeigt statt DejaVu Sans 22 den GRUB-Fallback `Unifont Regular 16`.
+
+**Ursache:** `/etc/grub.d/00_header` lädt alle `*.pf2` aus dem Theme-Ordner,
+übergibt den Pfad aber ungequotet an `grub-mkrelpath`. Leerzeichen im
+Dateinamen zerschneiden den Pfad.
+
+**Fix:** PF2-Dateien ohne Leerzeichen erzeugen bzw. umbenennen. Der interne
+PFF2-Name bleibt unverändert (`DejaVu Sans Regular 22`), daher braucht
+`theme.txt` keine Änderung. `lib/boot.sh` erzeugt jetzt
+`DejaVuSans-Regular-22.pf2`, `DejaVuSans-Regular-16.pf2` und
+`DejaVuSansMono-Regular-16.pf2`.
+
+```
+mv "…/DejaVu Sans Regular 22.pf2"      "…/DejaVuSans-Regular-22.pf2"
+mv "…/DejaVu Sans Regular 16.pf2"      "…/DejaVuSans-Regular-16.pf2"
+mv "…/DejaVu Sans Mono Regular 16.pf2" "…/DejaVuSansMono-Regular-16.pf2"
+grub-mkconfig -o /boot/grub/grub.cfg
+```
+
+Betrifft nur bestehende Systeme – `apply-config` verwaltet `/boot` bewusst
+nicht. Umgesetzt auf nex und benny; lion per Hand (sudo).
