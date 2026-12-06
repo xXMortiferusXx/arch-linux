@@ -1108,6 +1108,37 @@ Beim Umstieg von der alten Path-Unit zusätzlich:
 `/etc/systemd/system/nftables-appslice.path` löschen (apply-config löscht
 nichts) und `sudo systemctl daemon-reload`.
 
+## 18. WLAN nach dem Boot: AP lehnt Assoziation kurz ab (Status 30)
+
+**Symptom:** Nach einem Reboot ist WLAN getrennt; manuelles Verbinden
+funktioniert. Im Kernel-Log (nex, 2026-12-06):
+
+```
+wlan0: RX AssocResp ... (capab=0x1011 status=30 ...)
+wlan0: ... rejected association temporarily; comeback duration 292 TU (299 ms)
+wlan0: association with ... timed out
+```
+
+**Bedeutung:** 802.11-Status 30 = „Association request rejected temporarily;
+try again later". Die FritzBox (6-GHz/WPA3-BSS, Intel AX210) lehnt die erste
+Assoziation kurz ab; der Client versucht 3× sofort und läuft in den Timeout.
+
+**Kein Client-/NM-/Firewall-Problem:** iwd versucht es danach automatisch
+weiter (Scans im ~15-s-Rhythmus), NM übernimmt die Verbindung. Test auf nex:
+Nach WLAN aus/ein war NM 15 s später automatisch verbunden.
+
+**Maßnahme:** `connection.autoconnect-retries=0` (unbegrenzt) im NM-Profil
+`Mortiferus6` gesetzt. Bei erneutem Auftreten einfach ~15–30 s warten statt
+WLAN aus/ein zu schalten – der Radio-Toggle bricht den laufenden Retry ab.
+iwd-Autoconnect lässt sich nicht per `iwctl` abschalten, solange NM das
+Profil verwaltet (NM schreibt die Datei neu); für dieses Problem ist das
+auch nicht nötig.
+
+**Falls es häufiger auftritt:** Verbindung testweise auf 5 GHz festnageln
+(`nmcli connection modify Mortiferus6 802-11-wireless.band a`) oder in der
+FritzBox Band-Steering/Autokanal prüfen. Bisher nur zweimal beobachtet
+(2026-11-27, 2026-12-06).
+
 ## 17. GRUB-Theme: Schriften ohne Leerzeichen (2026-12-06)
 
 **Symptom:** `grub-mkconfig` meldet:

@@ -326,9 +326,9 @@ eigenes Repo.
 9. **Offline-Tarball ohne `iso/arch/out` und `.git`** bauen, sonst wächst das ISO
    mit jedem Build (das alte ISO wurde mit eingepackt → 1,9 GB).
 10. **nftables: `icmpv6`**, nicht `ipv6-icmp` (sonst lädt der Regelsatz nicht).
-    `nftables.service` ist ein Oneshot ohne `RemainAfterExit` → `is-active` ist
-    nach dem Boot „inactive", obwohl die Regeln geladen sind (Journal:
-    „Finished Netfilter Tables").
+    `nftables.service` ist ein Oneshot; per Drop-in
+    `nftables.service.d/10-appslice.conf` bleibt er mit `RemainAfterExit=yes`
+    aktiv (`is-active` = active), damit `reload` funktioniert.
 11. **`getty@tty1` maskieren** (wie NixOS: `getty@tty1` disabled,
     `autovt@tty1` masked), sonst blitzt beim Login die Textkonsole auf.
 12. **fish: Interaktives nur bei `status is-interactive`** – `start-umbriel`
@@ -337,6 +337,10 @@ eigenes Repo.
 13. **QEMU aus dem Nix-Store kann per GC verschwinden** → GC-Root anlegen
     (`nix build nixpkgs#qemu_full -o /tmp/opencode/qemu`).
 14. **ISO nicht überschreiben, während eine VM davon bootet** (SQUASHFS/xz).
+15. **WLAN nach Boot: AP lehnt erste Assoziation temporär ab** (802.11
+    Status 30, „comeback duration ~300 ms") – iwd/NM probieren weiter
+    (~15–30 s); nicht sofort WLAN aus/ein schalten, das bricht den Retry ab.
+    Siehe `docs/arch-fix.md` §18.
 
 ## 10. Test-Workflow
 
