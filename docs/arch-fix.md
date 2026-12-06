@@ -1068,11 +1068,16 @@ Deshalb:
 
 - `nftables.conf` legt nur die leere Kette `appslice` + `jump appslice` an.
 - `/usr/local/bin/nft-appslice` flusht die Kette und setzt die Regel neu.
-- `nftables-appslice.path` (`PathExists` auf `…/app.slice`) startet den
-  Helper beim Login – ohne Timer oder Daemon.
+- `nftables-appslice.service` hängt per `WantedBy=user@1000.service` am
+  User-Manager und läuft einmal pro Login, nachdem `app.slice` existiert.
+  Kein Watcher, kein Timer, kein Daemon.
 - Drop-in `nftables.service.d/10-appslice.conf`: `RemainAfterExit=yes`,
   `ExecStartPost` (falls die Session schon existiert) und `ExecReload`
   (Basisregeln + app.slice-Regel).
+
+Ein erster Versuch mit `*.path`/`PathExists` auf dem cgroupfs scheiterte:
+Die ständigen cgroupfs-Events triggerten den Oneshot bis zum Start-Limit.
+Der User-Manager-Start ist der stabile, einmalige Auslöser.
 
 **Verifiziert auf nex (2026-12-06):**
 
@@ -1094,9 +1099,14 @@ IP-Verbindung) brauchen weiterhin eine manuelle Freigabe in der Box
 (UDP 19132). Xbox-Live-Multiplayer läuft über Relays und braucht nichts.
 
 **Deploy:** `apply-config` bzw. `arch-apply`, danach einmalig
-`sudo systemctl enable --now nftables-appslice.path` und
+`sudo systemctl enable nftables-appslice.service` und
 `sudo systemctl restart nftables`. Spätere Änderungen über
 `sudo systemctl reload nftables` (nicht mehr direkt `nft -f`).
+
+Beim Umstieg von der alten Path-Unit zusätzlich:
+`sudo systemctl disable --now nftables-appslice.path`,
+`/etc/systemd/system/nftables-appslice.path` löschen (apply-config löscht
+nichts) und `sudo systemctl daemon-reload`.
 
 ## 17. GRUB-Theme: Schriften ohne Leerzeichen (2026-12-06)
 
