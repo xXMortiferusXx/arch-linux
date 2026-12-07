@@ -1139,6 +1139,29 @@ auch nicht nötig.
 FritzBox Band-Steering/Autokanal prüfen. Bisher nur zweimal beobachtet
 (2026-11-27, 2026-12-06).
 
+## 19. btrfs-balance: `-dusage=5` ohne Leerzeichen (2026-12-07)
+
+**Symptom:** `btrfs-balance.service` failed direkt nach dem Boot:
+
+```
+btrfs balance start: exactly 1 argument expected, 2 given
+ExecStart=/usr/bin/btrfs balance start -d usage=5 /
+```
+
+**Ursache:** btrfs-progs v7.3 verlangt die Filter direkt am Schalter
+(`-dusage=5`, kein Leerzeichen zwischen `-d` und `usage=…`).
+
+**Fix:** In `lib/extras.sh` (Unit-Erzeugung) und in der Live-Unit:
+
+```
+ExecStart=/usr/bin/btrfs balance start -dusage=5 /
+```
+
+Danach `systemctl daemon-reload` und `systemctl reset-failed
+btrfs-balance.service`. Testlauf auf nex: `Done, had to relocate 8 out of
+51 chunks`, Status 0. Betroffen waren nex und benny; lion hat dieselbe Unit
+(gleicher Installer), war beim Fix aber offline.
+
 ## 17. GRUB-Theme: Schriften ohne Leerzeichen (2026-12-06)
 
 **Symptom:** `grub-mkconfig` meldet:

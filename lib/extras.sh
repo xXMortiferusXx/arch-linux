@@ -164,7 +164,7 @@ Type=oneshot
 Nice=19
 IOSchedulingClass=idle
 # nur schwach belegte Chunks umpacken (kein Voll-Balance)
-ExecStart=/usr/bin/btrfs balance start -d usage=5 /
+ExecStart=/usr/bin/btrfs balance start -dusage=5 /
 EOF
 
   cat > "$TARGET/etc/systemd/system/btrfs-balance.timer" <<'EOF'
