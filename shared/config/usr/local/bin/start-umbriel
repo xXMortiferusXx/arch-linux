@@ -13,4 +13,14 @@ active="$(cat /sys/class/tty/tty0/active 2>/dev/null)" || active=""
 [ -n "$active" ] || active="tty1"
 [ -w "/dev/$active" ] && printf '\033[2J\033[H' > "/dev/$active" 2>/dev/null
 
+# VA-API/VDPAU passend zur aktiven GPU: im Hybrid bleibt die Auswahl aus
+# /etc/environment (radeonsi), im dGPU-only treibt NVIDIA das Panel
+# (display_active=Enabled) und die iGPU ist weg -> nvidia.
+if command -v nvidia-smi >/dev/null 2>&1 && \
+   nvidia-smi --query-gpu=display_active --format=csv,noheader 2>/dev/null \
+     | grep -qi '^enabled'; then
+    export LIBVA_DRIVER_NAME=nvidia
+    export VDPAU_DRIVER=nvidia
+fi
+
 exec /usr/bin/start-umbriel "$@" >/dev/null 2>&1

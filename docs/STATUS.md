@@ -262,7 +262,7 @@ eigenes Repo.
 | `boot-nex` / `boot-lion` (Kernel-Params, Blacklist, ntsync, zram) | `kernel-cmdline`, `modprobe.d`, `modules-load.d`, zram-generator | ✅ |
 | `environment-*` (Session-Variablen) | `hosts/*/config/etc/environment` | ✅ (Cursor, Qt, radeonsi/i965, Shader-Cache) |
 | `intel-ivy` (VA-API i965, no CUDA) | `GPU=intel`, `vulkan-intel`, `libva-intel-driver`, Env | ✅ (vorbereitet, ungetestet) |
-| `nvidia-prime` | `extras_nvidia`, `modprobe.d/nvidia.conf`, VRAM-Profile, `nvidia-offload` | ✅ (Laufzeit ungetestet) |
+| `nvidia-prime` | `extras_nvidia`, `modprobe.d/nvidia.conf`, VRAM-Profile, `nvidia-offload`, VA-API-Umschaltung | ✅ (Hybrid + dGPU-only getestet) |
 | `legion` (Akku 60 %, iwlmvm, irqbalance, µcode) | Unit+Skript, modprobe, `amd-ucode` | ✅ |
 | `bpftune` (Netzwerk-Auto-Tuning) | `bpftune-git` (chaotic) + `bpftune.service` | ✅ |
 | `touchpad` | `touchpad-toggle` + udev | ✅ |
