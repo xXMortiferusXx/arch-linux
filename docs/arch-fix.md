@@ -1439,10 +1439,17 @@ Server `FritzBox` gebunden, daher nutzt `lion-pc` **IPv6-only**:
 `DNSOverTLS=yes`, `Domains=~.`, sonst `MulticastDNS=resolve`, `LLMNR=no`,
 `DNSSEC=no`.
 
-**Offen (live auf lion-pc, sobald online):** `arch-apply`/Config anwenden,
-DHCP-DNS der FritzBox per NetworkManager `ignore-auto-dns` verhindern,
-`resolvectl status` pruefen (nur IPv6-DNS + DoT), normale Auflösung testen
-und eine blockierte Adult-/Jugendschutz-Domain gegenpruefen.
+**Live auf lion-pc (2026-12-17):** `50-lion.conf` per `sudo arch-apply`
+angewendet, NetworkManager-Profil `Mortiferus6` mit
+`ipv4.ignore-auto-dns yes` + `ipv6.ignore-auto-dns yes`, danach
+`systemd-resolved` neu gestartet. `resolvectl status`: Global nur
+`2a10:50c0::ded:ff#lnx-eef4365c-lion--pc.d.adguard-dns.com`,
+`+DNSOverTLS`, `DNS Domain: ~.`, Link `wlan0` ohne DNS/DefaultRoute.
+`resolvectl query example.com` löst auf; `www.pornhub.com` liefert
+`94.140.14.35` (blockiert). Hinweis: Die NM-Verbindungseinstellung
+(`ignore-auto-dns`) ist im Live-Profil auf lion gespeichert; bei einer
+Neuinstallation `nmcli connection modify` erneut ausfuehren bzw. spaeter
+per Dispatcher automatisieren.
 
 ---
 
