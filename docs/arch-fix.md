@@ -1298,5 +1298,7 @@ in ein anderes Feld -> `case "$type"` verwarf den Eintrag.
 **Fix:** `pick_gaming` nutzt jetzt `lsblk -P -o ...` (`KEY="value"`) und
 liest die Felder per Regex aus; damit erscheinen auch Platten/Partitionen
 mit leeren Feldern (inkl. ganzer NVMe und der unbenannten NTFS-Partition).
-Fuer bestehende ISOs: mit `--gaming /dev/nvme1n1 --format-gaming` (oder
-neues ISO aus `main` bauen) formatieren.
+Das bestehende ISO holt bei `install-arch` das komplette Repo von `main`
+(online) – der Fix ist dort sofort aktiv. Nur der Offline-Fallback nutzt die
+eingebettete Fassung; dafuer ein neues ISO bauen (oder nicht-interaktiv
+`--gaming <dev> --format-gaming`).
