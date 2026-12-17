@@ -532,6 +532,12 @@ extras_services() {
     sed -i 's/^#\?AutoEnable=.*/AutoEnable=false/' "$TARGET/etc/bluetooth/main.conf"
   fi
 
+  # Bazaar-Default (auto-update=true) aus etc/dconf/db/local.d kompilieren.
+  if [ -d "$TARGET/etc/dconf/db/local.d" ]; then
+    arch-chroot "$TARGET" dconf update >/dev/null 2>&1 \
+      || ui_warn "dconf update fehlgeschlagen (dconf-Profil/system-db:local)"
+  fi
+
   ui_ok "Bluetooth, Printing, DNS-Cache, chrony, fwupd, irqbalance aktiv"
 }
 
@@ -565,10 +571,6 @@ extras_flatpak() {
     rm -f "$TARGET/etc/resolv.conf"
     ln -sf /run/systemd/resolve/stub-resolv.conf "$TARGET/etc/resolv.conf"
   fi
-
-  # Bazaar-Default (auto-update=true) aus etc/dconf/db/local.d kompilieren.
-  arch-chroot "$TARGET" dconf update >/dev/null 2>&1 \
-    || ui_warn "dconf update fehlgeschlagen (Bazaar-Auto-Update evtl. inaktiv)"
 
   arch-chroot "$TARGET" systemctl enable flatpak-key-refresh.timer >/dev/null 2>&1 \
     || ui_warn "flatpak-key-refresh.timer nicht aktivierbar"

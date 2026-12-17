@@ -1443,3 +1443,20 @@ Server `FritzBox` gebunden, daher nutzt `lion-pc` **IPv6-only**:
 DHCP-DNS der FritzBox per NetworkManager `ignore-auto-dns` verhindern,
 `resolvectl status` pruefen (nur IPv6-DNS + DoT), normale Auflösung testen
 und eine blockierte Adult-/Jugendschutz-Domain gegenpruefen.
+
+---
+
+## 27. dconf-Warnung bei fastfetch/GTK auf nex (2026-12-17)
+
+**Symptom:** `(process:...): dconf-WARNING **: unable to open file
+'/etc/dconf/db/local': ...` (u. a. im Zusammenhang mit fastfetch).
+
+**Ursache:** Shared Config bringt `/etc/dconf/profile/user` mit
+`system-db:local` und `/etc/dconf/db/local.d/00-bazaar`, aber `dconf update`
+lief im Installer nur in `extras_flatpak` (FLATPAK=1). Auf `nex` fehlte
+daher die kompilierte `/etc/dconf/db/local`.
+
+**Fix:** Live `sudo dconf update` ausgefuehrt (erzeugt `/etc/dconf/db/local`,
+Warnung weg). Installer: `dconf update` aus `extras_flatpak` nach
+`extras_services` verschoben, sodass es unabhaengig von FLATPAK laeuft,
+sobald `etc/dconf/db/local.d` existiert.
