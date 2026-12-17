@@ -1398,3 +1398,47 @@ Das Skript aendert nichts und prueft:
 Default `analog-surround-71`, Sink- und Speaker-dB identisch
 (`-14,24 dB`), keine EQ-Dateien/Filter, Firefox-Stream 100 %/0 dB,
 `gc7-setup` enabled/active, `Fazit: alles unauffaellig (0 Warnungen)`.
+
+---
+
+## 26. AdGuard DNS `lion-pc`: Jugendschutz ueber IPv6/DoT (2026-12-17, vorbereitet)
+
+**Ziel:** `lion-pc` (10-jaehriger Nutzer) bekommt festen AdGuard-DNS mit
+Jugendschutz; der Server wird im AdGuard-Dashboard als `lion-pc` gefuehrt
+(Server-ID `eef4365c`).
+
+**AdGuard-Server `lion-pc`:**
+- Blocklisten: AdGuard DNS-Filter (1/1 aktiv)
+- Sicherheit: aktiv; Bösartige/Phishing/Betrug, neu registrierte Domains,
+  Typosquatting, IDN-Homograph alle an
+- Kindersicherung: aktiv; Erwachsenen-Websites blockiert, Sichere Suche an,
+  YouTube eingeschraenkter Modus an
+- Blockierte Kategorien (Kindersicherung): Alkohol/Tabak/Drogen,
+  Anonymisierungsdienste/VPN/Proxys, Anstößige Inhalte, Dating,
+  Gewalttätige Inhalte, Glücksspiel, Inhalte für Erwachsene, Waffen/
+  Sprengstoffe/Pyrotechnik
+- iCloud Private Relay, Firefox-Canary, Chrome-Preflight aktiv;
+  IP-Adressen protokollieren aus
+- Nicht blockiert: Spiele/Steam, Discord, YouTube allgemein, soziale Netze
+
+**IPv4/IPv6:** Die vorhandene IPv4 ist am AdGuard-Konto bereits an den
+Server `FritzBox` gebunden, daher nutzt `lion-pc` **IPv6-only**:
+- DoT-Endpunkt: `2a10:50c0::ded:ff` (Port 853)
+- SNI/Hostname: `lnx-eef4365c-lion--pc.d.adguard-dns.com` (Bindestrich im
+  Gerätenamen wird per Link-Generator als `--` kodiert; Link:
+  `tls://lnx-eef4365c-lion--pc.d.adguard-dns.com`)
+- TLS-Handshake getestet: `Verification: OK` (`*.d.adguard-dns.com`, TLS 1.3)
+- IPv4-Adresse `94.140.14.49` existiert, wird fuer lion aber nicht genutzt.
+- DoT-Test vom 2026-12-17: `www.google.com` -> `forcesafesearch.google.com`,
+  `www.pornhub.com`/`xvideos.com`/`redtube.com` -> `94.140.14.35`,
+  `betway.com` -> `0.0.0.0` (Filter aktiv).
+
+**Repo (`hosts/lion-pc/config/etc/systemd/resolved.conf.d/50-lion.conf`):**
+`DNS=2a10:50c0::ded:ff#lnx-eef4365c-lion-pc.d.adguard-dns.com`,
+`DNSOverTLS=yes`, `Domains=~.`, sonst `MulticastDNS=resolve`, `LLMNR=no`,
+`DNSSEC=no`.
+
+**Offen (live auf lion-pc, sobald online):** `arch-apply`/Config anwenden,
+DHCP-DNS der FritzBox per NetworkManager `ignore-auto-dns` verhindern,
+`resolvectl status` pruefen (nur IPv6-DNS + DoT), normale Auflösung testen
+und eine blockierte Adult-/Jugendschutz-Domain gegenpruefen.

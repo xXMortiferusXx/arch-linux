@@ -155,7 +155,8 @@ Legion AI Engine (`legion_ai_mode`-DKMS, `legion-ai-apply`/`restore`,
 ### lion-pc (Ryzen 5 1500X + Radeon RX 590)
 AMD/RADV (`mesa`, `vulkan-radeon`, `lib32-*`), radeonsi-Env, `scx_lavd`
 (Gaming-Modus), ddcutil/DDC-CI statt brightnessctl, `game-performance` mit
-Monitor-Helligkeit, Flatpak+Bazaar+Flathub, sshd (nur aus LAN), kein Sunshine.
+Monitor-Helligkeit, fester AdGuard-DNS (Server `lion-pc`, IPv6/DoT,
+Jugendschutz), Flatpak+Bazaar+Flathub, sshd (nur aus LAN), kein Sunshine.
 
 **Home-Backup vor der Neuinstallation (2026-11-24):**
 `nex:/home/mortiferus/backups/lion-pc/2026-11-24/` – 1,1 GB Benutzerdaten
@@ -281,6 +282,7 @@ eigenes Repo.
 | `flatpak` (benny/lion) | Flatpak + Bazaar + Flathub, Auto-Update + Key-Refresh | ✅ lion |
 | `btrfs`-Modul (Scrub/Balance) | Timer | ✅ |
 | `fstrim`, `chrony`, `resolved`, `iwd`, `wireless-regdb`, `avahi`, `fwupd`, `smartd`, `colord`, `irqbalance`, `upower`, `udisks2`, `bluetooth`, `logrotate`, `acpid` | systemd-Units/Pakete | ✅ |
+| `adguard-dns` (lion-pc) | AdGuard DNS Server `lion-pc` (Jugendschutz), `50-lion.conf` IPv6/DoT | ⏳ Config vorbereitet, Live-Test sobald lion-pc an ist |
 | `firewall` | `nftables.conf` pro Host | ✅ (IPv4/IPv6, DHCP/mDNS/ICMP, SSH nur LAN bei lion, Sunshine bei nex, eingehend `app.slice` für UPnP-Spiele beim User-Manager-Start) |
 
 ## 8. Bewusste Entscheidungen / Abweichungen
