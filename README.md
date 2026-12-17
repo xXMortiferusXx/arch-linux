@@ -72,7 +72,9 @@ Die ISO enthält zusätzlich eine eingebettete Repo-Kopie als Offline-Fallback.
 - GRUB (UEFI) mit Theme und Fallback-Eintrag
 - Desktop: Umbriel + Noctalia (+ Greeter), XDG-Portale, Keyring
 - Gaming: Steam, Gamescope, MangoHud, Lutris/Heroic, ProtonPlus (hostabhängig)
-- Audio: PipeWire/WirePlumber, Host-Sonderfälle (GC7, GameDAC)
+- Audio: PipeWire/WirePlumber, Host-Sonderfälle (GC7 mit 7.1/8ch, GameDAC)
+- Legion-AI auf `nex`: DKMS-Modul `legion_ai_mode` (`/usr/src`), Setup-Service,
+  `legion-ai-apply`/`restore`; `game-performance` nutzt dort Balanced + AI
 - Flatpak + Bazaar nur auf Hosts mit `FLATPAK=1`
 - Host-Configs aus `hosts/<name>/config/` und `home/` (überschreiben `shared/`)
 - `hosts/<name>/post.sh` für Dinge, die kein Paket/Config sind
@@ -131,8 +133,8 @@ sudo ./bin/apply-config --status # Repo-HEAD vs. zuletzt angewendetem Stand
 sudo ./bin/apply-config --restore last   # letzten Apply zurückrollen
 ```
 
-- Geschrieben werden nur Dateien unter `/etc`, `/usr/local` und `/usr/share`;
-  `hosts/<host>/config` gewinnt über `shared/config`.
+- Geschrieben werden nur Dateien unter `/etc`, `/usr/local`, `/usr/share` und
+  `/usr/src`; `hosts/<host>/config` gewinnt über `shared/config`.
 - **Es wird nie etwas gelöscht.** Fremde/App-eigene Dateien bleiben unberührt.
 - Vor jedem Schreiben: `tar.gz` der **überschriebenen** Dateien unter
   `/var/backups/arch-config/`; aufgeräumt beim nächsten Apply

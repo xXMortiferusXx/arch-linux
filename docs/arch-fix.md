@@ -1257,6 +1257,10 @@ bis ca. 130 W statt ca. 115 W ziehen.
 - `hosts/nex/config/usr/local/bin/legion-ai-mode-setup` +
   `legion-ai-mode-dkms.service`: registriert/baut das Modul bei Bedarf per
   DKMS und laedt `legion_ai_mode` beim Boot.
+- `bin/apply-config`: `/usr/src` in die erlaubten Systempfade aufgenommen,
+  damit die Modulquelle beim Apply nicht uebersprungen wird; `dkms` in
+  `hosts/nex/packages.list`; Installer aktiviert den Service in
+  `lib/extras.sh`.
 - `legion-ai-apply` (root): prueft Netzteil, setzt `balanced`, schreibt
   `IntelligentSubMode=1`, startet `nvidia-powerd`.
 - `legion-ai-restore`: schreibt `IntelligentSubMode=0`.

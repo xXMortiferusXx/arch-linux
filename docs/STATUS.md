@@ -150,6 +150,7 @@ Dynamic Boost (`nvidia-powerd`), Power-Management (`NVreg_*`,
 GC7-Audio (Clock, 7.1-Profil/8ch, WirePlumber, Pegel-Fix, `gc7-reset`),
 Legion AI Engine (`legion_ai_mode`-DKMS, `legion-ai-apply`/`restore`,
 `game-performance` als AI-Wrapper), Sunshine (LizardByte-Repo), kein sshd.
+`/gaming`: Samsung 980 PRO 2 TB, ext4 Label `GamingDrive` (seit 2026-12-17).
 
 ### lion-pc (Ryzen 5 1500X + Radeon RX 590)
 AMD/RADV (`mesa`, `vulkan-radeon`, `lib32-*`), radeonsi-Env, `scx_lavd`
@@ -268,6 +269,7 @@ eigenes Repo.
 | `bpftune` (Netzwerk-Auto-Tuning) | `bpftune-git` (chaotic) + `bpftune.service` | ✅ |
 | `touchpad` | `touchpad-toggle` + udev | ✅ |
 | `audio-gc7` | PipeWire/WirePlumber/udev/`gc7-reset` | ✅ (7.1/8ch + `gc7_chat`-Sink, Pegel 0 dB, ChatMix live geprüft) |
+| `legion-ai` | DKMS `legion_ai_mode` + Setup-Service, `legion-ai-apply`/`restore`, `game-performance` (nex) | ✅ (Balanced + SubMode 1/0 geschaltet; 130-W-Lasttest im Spiel offen) |
 | `gaming` (steam, gamescope, udev, scripts, sunshine, faugus) | Pakete, 99-gaming.rules, `game-performance`, Steam-Wrapper, LizardByte, `cap_sys_nice`, `FAUGUS` | ✅ |
 | `cachyos-tools` (zink-run, dlss-swapper) | `usr/local/bin` | ✅ |
 | `ausweis`, `zink-run` | `ausweisapp`, `zink-run`, Ports 24727 (wlan0/eno1) | ✅ |
@@ -383,9 +385,10 @@ sudo mount -o subvol=@ /dev/nbd0p2 /mnt/t   # + /dev/nbd0p1 → /mnt/t/boot
 
 ## 11. Offene Punkte
 
-1. **Hardware-Test auf nex**: NVIDIA/PRIME, Dynamic Boost, GC7
-   (ChatMix/7.1/Pegel), Legion-Akku, Touchpad, Greeter-Sync (greift erst nach
-   dem ersten Login).
+1. **Hardware-Test auf nex**: NVIDIA/PRIME, Dynamic Boost, Legion-Akku,
+   Touchpad, Greeter-Sync (greift erst nach dem ersten Login). GC7 (7.1/Pegel)
+   und Legion-AI-Schaltung sind live getestet; **offen:** 130-W-Lasttest im
+   Spiel am Netzteil (`nvidia-smi`), LLL/Custom-Fan optional.
 2. **Hardware-Test lion-pc** (AMD/RADV, DDC-CI, scx_lavd, Flatpak/Bazaar,
    Bazaar-Auto-Update, Flathub-Key-Refresh). Bedrock lief bereits: 5 Welten
    im Prefix (4 aus Backup + 1 neue), `msa`-Login sofort da.

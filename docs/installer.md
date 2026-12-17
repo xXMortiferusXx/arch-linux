@@ -51,6 +51,17 @@ install-arch --host nex --disk /dev/nvme0n1 --gaming /dev/nvme1n1 --format-gamin
 - Ohne `--format-gaming`: Verhalten wie bisher (nur mounten, kein Formatieren);
   Platte ohne Dateisystem wird abgelehnt.
 
+### Host-DKMS `legion_ai_mode` (nex)
+
+- Modulquelle liegt unter `hosts/nex/config/usr/src/legion-ai-mode-1.0/`
+  und wird mit dem Config-Overlay nach `/usr/src` kopiert.
+- `dkms` steht in `hosts/nex/packages.list`, `linux-headers` in
+  `shared/packages.list`.
+- `extras_services` aktiviert `legion-ai-mode-dkms.service` (falls vorhanden);
+  der Oneshot baut/registriert das Modul per DKMS und laedt `legion_ai_mode`.
+- `game-performance` auf `nex` ist der AI-Wrapper (Balanced + SubMode 1/0);
+  `legion-ai-apply`/`legion-ai-restore` stehen fuer manuelle Aufrufe bereit.
+
 ## Ablauf (install.sh)
 
 1. Vorpruefung: root, UEFI, Profil, Blockgeraet
