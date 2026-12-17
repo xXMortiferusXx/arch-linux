@@ -55,6 +55,62 @@ disk_wipe() {
   ui_ok "Partitionen: $PART_ESP (ESP), $PART_ROOT (root)"
 }
 
+# Optionale Spiele-Platte formatieren (ext4). Wird nur mit --format-gaming aufgerufen.
+# - ganze Platte (TYPE=disk): GPT + eine Partition, dann ext4
+# - Partition (TYPE=part): diese Partition formatieren
+# Aktualisiert GAMING (bei ganzer Platte auf die neue Partition) und GAMING_FSTYPE.
+gaming_format() {
+  require_cmd mkfs.ext4
+  require_cmd sgdisk
+  local dev="$GAMING" type part i
+  local parts=()
+
+  [ -b "$dev" ] || die "Kein Blockgeraet: $dev"
+
+  if [ "$ASSUME_YES" = 0 ]; then
+    confirm "Spiele-Platte $dev wird FORMATIERT (ext4, Label $GAMING_LABEL) - alle Daten gehen verloren. Fortfahren?"
+  fi
+
+  # Nichts von der Platte gemountet lassen
+  while read -r part; do
+    [ -b "$part" ] || continue
+    umount -R "$part" 2>/dev/null || true
+  done < <(lsblk -nrpo NAME "$dev" 2>/dev/null)
+  umount -R "$dev" 2>/dev/null || true
+  swapoff -a 2>/dev/null || true
+  udevadm settle 2>/dev/null || true
+
+  type="$(lsblk -dno TYPE "$dev" 2>/dev/null | head -n1)"
+  if [ "$type" = "disk" ]; then
+    # Ganze Platte: GPT + eine Partition (ext4)
+    wait_unbusy "$dev"
+    sgdisk --zap-all "$dev"
+    sgdisk --clear \
+           --new=1:0:0 --typecode=1:8300 --change-name=1:"$GAMING_LABEL" \
+           "$dev"
+    partprobe "$dev" 2>/dev/null || true
+    udevadm settle 2>/dev/null || true
+    for i in $(seq 1 20); do
+      mapfile -t parts < <(lsblk -nrpo NAME,TYPE "$dev" | awk '$2=="part"{print $1}')
+      [ "${#parts[@]}" -ge 1 ] && break
+      sleep 0.5
+    done
+    part="${parts[0]:-}"
+    if [ ! -b "$part" ]; then
+      lsblk -o NAME,SIZE,TYPE "$dev" >&2 || true
+      die "Partition auf $dev nicht erkannt"
+    fi
+    dev="$part"
+    GAMING="$part"
+  fi
+
+  wipefs -a "$dev" >/dev/null 2>&1 || true
+  mkfs.ext4 -F -L "$GAMING_LABEL" "$dev"
+  udevadm settle 2>/dev/null || true
+  GAMING_FSTYPE="$(blkid -s TYPE -o value "$dev" 2>/dev/null || echo ext4)"
+  ui_ok "Spiele-Platte formatiert: $dev (ext4, Label $GAMING_LABEL)"
+}
+
 disk_mkfs() {
   require_cmd mkfs.fat
   require_cmd mkfs.btrfs

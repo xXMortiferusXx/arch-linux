@@ -16,6 +16,8 @@ REPO_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 HOST=""
 DISK=""
 GAMING=""
+FORMAT_GAMING=0
+GAMING_LABEL="GamingDrive"
 DRY_RUN=0
 ASSUME_YES=0
 
@@ -25,7 +27,9 @@ Arch-Installer ${SCRIPT_VERSION}
 
   --host <name>    Host-Profil aus hosts/<name> (z. B. nex)
   --disk <dev>     Ziel-Datentraeger (wird KOMPLETT geloescht, z. B. /dev/nvme0n1)
-  --gaming <dev>   vorhandene Spiele-Platte, wird nur gemountet (/gaming, bleibt erhalten)
+  --gaming <dev>   Spiele-Platte (wird nur gemountet, /gaming, bleibt erhalten)
+  --format-gaming  Spiele-Platte bei der Installation formatieren (ext4; ALLE DATEN WEG!)
+  --gaming-label <label>  ext4-Label fuer --format-gaming (Default: GamingDrive)
   --yes            Rueckfragen ueberspringen (nur fuer Tests)
   --dry-run        Nur pruefen, nichts veraendern
   -h, --help       Diese Hilfe
@@ -40,6 +44,8 @@ while [ $# -gt 0 ]; do
     --host) HOST="${2:-}"; shift 2 ;;
     --disk) DISK="${2:-}"; shift 2 ;;
     --gaming) GAMING="${2:-}"; shift 2 ;;
+    --format-gaming) FORMAT_GAMING=1; shift ;;
+    --gaming-label) GAMING_LABEL="${2:-}"; shift 2 ;;
     --yes) ASSUME_YES=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -101,9 +107,14 @@ pick_disk() {
 
 # --- Vorhandene Spiele-Platte (optional, wird NICHT formatiert) -----------
 pick_gaming() {
-  local devs=() labels=() name size fstype label
-  while read -r name size fstype label; do
-    [ -n "$fstype" ] || continue
+  local devs=() labels=() name size fstype label type fstxt
+  while read -r name size fstype label type; do
+    # Ohne --format-gaming nur Geraete mit Dateisystem anbieten
+    if [ -z "$fstype" ] && [ "$FORMAT_GAMING" != 1 ]; then continue; fi
+    case "$type" in
+      disk|part) ;;
+      *) continue ;;
+    esac
     case "$name" in
       zram*|loop*|sr*|ram*) continue ;;
     esac
@@ -112,15 +123,20 @@ pick_gaming() {
       "$DISK"|"$DISK"p[0-9]*|"$DISK"[0-9]*) continue ;;
     esac
     devs+=("/dev/$name")
-    labels+=("$(printf '%-14s %8s  %-6s %s' "/dev/$name" "$size" "$fstype" "$label")")
-  done < <(lsblk -ln -o NAME,SIZE,FSTYPE,LABEL 2>/dev/null)
+    fstxt="${fstype:-leer}"
+    labels+=("$(printf '%-14s %8s  %-6s %s' "/dev/$name" "$size" "$fstxt" "$label")")
+  done < <(lsblk -ln -o NAME,SIZE,FSTYPE,LABEL,TYPE 2>/dev/null)
 
   if [ "${#devs[@]}" -eq 0 ]; then
-    ui_info "keine weitere Platte mit Dateisystem gefunden"
+    ui_info "keine weitere Platte gefunden"
     return 0
   fi
 
-  ui_title "Spiele-Platte (optional, bleibt erhalten)"
+  if [ "$FORMAT_GAMING" = 1 ]; then
+    ui_title "Spiele-Platte (wird ext4 formatiert - ALLE DATEN WEG)"
+  else
+    ui_title "Spiele-Platte (optional, bleibt erhalten)"
+  fi
   printf '   0) keine\n'
   local i
   for i in "${!devs[@]}"; do
@@ -165,14 +181,16 @@ ASM_FLAVOR="${ASM_FLAVOR:-fork}" # GameDAC-Software: fork | upstream | none
 export USERNAME GPU SUNSHINE SCANNER FLATPAK LAPTOP SSHD I2C ASM_FLAVOR
 [ -b "$DISK" ] || die "Kein Blockgeraet: $DISK"
 
-# Spiele-Platte: nur mounten, nie formatieren.
+# Spiele-Platte: ohne --format-gaming nur mounten, nie formatieren.
 if [ -n "$GAMING" ]; then
   [ -b "$GAMING" ] || die "Kein Blockgeraet: $GAMING"
   case "$GAMING" in
     "$DISK"|"$DISK"p[0-9]*|"$DISK"[0-9]*) die "--gaming darf nicht auf dem Ziel-Datentraeger liegen" ;;
   esac
   GAMING_FSTYPE="$(blkid -s TYPE -o value "$GAMING" 2>/dev/null || true)"
-  [ -n "$GAMING_FSTYPE" ] || die "Auf $GAMING ist kein Dateisystem - Spiele-Platte bleibt unformatiert"
+  if [ "$FORMAT_GAMING" = 0 ]; then
+    [ -n "$GAMING_FSTYPE" ] || die "Auf $GAMING ist kein Dateisystem - mit --format-gaming formatieren oder andere Platte waehlen"
+  fi
 fi
 
 # shellcheck source=lib/disk.sh
@@ -190,7 +208,11 @@ ui_title "Arch-Installer ${SCRIPT_VERSION}"
 ui_kv "Host" "$HOST"
 ui_kv "Ziel" "$DISK"
 if [ -n "$GAMING" ]; then
-  ui_kv "Spiele-Platte" "$GAMING ($GAMING_FSTYPE, bleibt erhalten)"
+  if [ "$FORMAT_GAMING" = 1 ]; then
+    ui_kv "Spiele-Platte" "$GAMING (wird ext4 formatiert, Label $GAMING_LABEL)"
+  else
+    ui_kv "Spiele-Platte" "$GAMING ($GAMING_FSTYPE, bleibt erhalten)"
+  fi
 fi
 ui_kv "Profil" "$PROFILE"
 [ "$DRY_RUN" = 1 ] && ui_warn "DRY-RUN: es wird nichts veraendert"
@@ -207,6 +229,11 @@ fi
 # --- Phasen ---------------------------------------------------------------
 ui_step "Partitionieren"
 disk_wipe "$DISK"
+
+if [ -n "$GAMING" ] && [ "$FORMAT_GAMING" = 1 ]; then
+  ui_step "Spiele-Platte formatieren"
+  gaming_format
+fi
 
 ui_step "Dateisystem + Subvolumes"
 disk_mkfs "$DISK"

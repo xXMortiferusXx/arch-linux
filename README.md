@@ -47,6 +47,15 @@ install-arch --host benny --disk /dev/sda
 ```
 
 `--gaming` bindet eine vorhandene Spiele-Platte ein, ohne sie zu formatieren.
+Mit `--format-gaming` wird sie stattdessen auf **ext4** formatiert (Label ueber
+`--gaming-label`, Default `GamingDrive`; **alle Daten weg**, Rueckfrage im
+interaktiven Lauf):
+
+```bash
+install-arch --host nex --disk /dev/nvme0n1 --gaming /dev/nvme1n1 --format-gaming
+```
+
+Ganze Platte = GPT + eine Partition + ext4; Partition = nur diese formatieren.
 
 Das Live-System holt das Repo von GitHub `main` (SHA256 wird angezeigt).
 Die ISO enthält zusätzlich eine eingebettete Repo-Kopie als Offline-Fallback.

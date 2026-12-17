@@ -32,6 +32,21 @@ automatisch ausgenommen.
 `@gaming`-Subvolume angelegt und der fstab-Eintrag bekommt `nofail`.
 Typischer Fall: Spiele-NVMe bleibt ext4 und wird beim Umstieg nur uebernommen.
 
+### Spiele-Platte formatieren (optional)
+
+Mit `--format-gaming` wird die per `--gaming` gewaehlte Platte stattdessen
+waehrend der Installation auf **ext4** formatiert (Label ueber `--gaming-label`,
+Default `GamingDrive`):
+
+```bash
+install-arch --host nex --disk /dev/nvme0n1 --gaming /dev/nvme1n1 --format-gaming
+```
+
+- Ganze Platte (`/dev/nvme1n1`): GPT + eine Partition, dann ext4.
+- Partition (`/dev/nvme1n1p1`): nur diese Partition.
+- **Alle Daten auf der Platte gehen verloren** – im interaktiven Lauf kommt eine Rueckfrage.
+- Ohne `--format-gaming` bleibt das Verhalten wie bisher (nur mounten, kein Formatieren).
+
 ## Ablauf (install.sh)
 
 1. Vorpruefung: root, UEFI, Profil, Blockgeraet
