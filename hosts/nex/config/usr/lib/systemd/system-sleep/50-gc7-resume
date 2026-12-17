@@ -1,0 +1,6 @@
+#!/bin/sh
+# systemd-sleep Hook: nach Suspend/Resume GC7-Setup asynchron neu anstossen
+# (nicht blockieren, user.slice ist waehrend der Hooks eingefroren).
+[ "${1:-}" = "post" ] || exit 0
+systemctl --no-block start gc7-resume-setup.service >/dev/null 2>&1 || true
+exit 0

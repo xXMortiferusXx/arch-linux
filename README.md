@@ -133,8 +133,9 @@ sudo ./bin/apply-config --status # Repo-HEAD vs. zuletzt angewendetem Stand
 sudo ./bin/apply-config --restore last   # letzten Apply zurückrollen
 ```
 
-- Geschrieben werden nur Dateien unter `/etc`, `/usr/local`, `/usr/share` und
-  `/usr/src`; `hosts/<host>/config` gewinnt über `shared/config`.
+- Geschrieben werden nur Dateien unter `/etc`, `/usr/local`, `/usr/share`,
+  `/usr/src` und `/usr/lib/systemd/system-sleep`;
+  `hosts/<host>/config` gewinnt über `shared/config`.
 - **Es wird nie etwas gelöscht.** Fremde/App-eigene Dateien bleiben unberührt.
 - Vor jedem Schreiben: `tar.gz` der **überschriebenen** Dateien unter
   `/var/backups/arch-config/`; aufgeräumt beim nächsten Apply

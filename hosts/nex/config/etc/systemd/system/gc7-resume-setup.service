@@ -1,0 +1,8 @@
+[Unit]
+Description=GC7 nach Resume/Hotplug neu einrichten
+After=sound.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/gc7-resume
+TimeoutStartSec=60

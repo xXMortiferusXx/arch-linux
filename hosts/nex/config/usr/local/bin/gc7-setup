@@ -1,0 +1,68 @@
+#!/bin/sh
+# GC7: 7.1-Profil (8ch Game) + Voice-Sink fuer ChatMix + Pegel 100 %/0 dB.
+# Laeuft beim Login (gc7-setup.service) sowie nach Resume/Replug
+# (gc7-resume-setup.service ueber systemd-sleep/udev).
+set -u
+
+CARD="alsa_card.usb-Creative_Technology_Ltd_Sound_Blaster_GC7_D56CB9C7B0D55DB9-03"
+
+# PipeWire/Pulse erreichbar? (nach Resume/Login ggf. noch nicht bereit)
+i=0
+while [ "$i" -lt 40 ]; do
+  pactl info >/dev/null 2>&1 && break
+  i=$((i + 1)); sleep 0.25
+done
+
+# Karte abwarten (Boot/Resume/Replug)
+i=0
+while [ "$i" -lt 40 ]; do
+  grep -q 'GC7' /proc/asound/cards 2>/dev/null && break
+  i=$((i + 1)); sleep 0.25
+done
+
+IDX=$(awk '/\[GC7[ ]*\]/{print $1}' /proc/asound/cards 2>/dev/null | head -1)
+if [ -z "${IDX:-}" ]; then
+  echo "gc7-setup: GC7 nicht gefunden" >&2
+  exit 0
+fi
+
+# 1) 7.1-Duplex-Profil (8ch Game + Mikro)
+pactl set-card-profile "$CARD" output:analog-surround-71+input:analog-stereo 2>/dev/null || true
+
+GAME_SINK=""
+i=0
+while [ "$i" -lt 40 ]; do
+  GAME_SINK=$(pactl list short sinks 2>/dev/null | awk '/Sound_Blaster_GC7.*analog-surround-71/{print $2; exit}')
+  [ -n "$GAME_SINK" ] && break
+  i=$((i + 1)); sleep 0.25
+done
+
+# 2) Voice-Sink auf dem zweiten PCM (hw:<card>,1) immer neu anlegen:
+#    nach Resume/Replug kann der alte Node auf eine falsche Karten-ID zeigen.
+OLD_ID=$(pw-cli list-objects Node 2>/dev/null | awk '
+  /^[[:space:]]*id [0-9]+,/ { id=$2; gsub(/,/, "", id) }
+  /node\.name = "gc7_chat"/ { print id; exit }
+')
+if [ -n "${OLD_ID:-}" ]; then
+  pw-cli destroy "$OLD_ID" >/dev/null 2>&1 || true
+  sleep 0.2
+fi
+i=0
+while [ "$i" -lt 20 ]; do
+  pw-cli list-objects Node 2>/dev/null | grep -q 'node.name = "gc7_chat"' && break
+  pw-cli create-node adapter '{ factory.name = api.alsa.pcm.sink node.name = "gc7_chat" node.description = "GC7 Voice (Chat)" media.class = Audio/Sink object.linger = true api.alsa.path = "hw:'"$IDX"',1" audio.channels = 2 audio.position = [ FL FR ] }' >/dev/null 2>&1 || true
+  sleep 0.25
+  i=$((i + 1))
+done
+
+# 3) Pegel wie unter Windows: 100 % / 0 dB, Hardware-Mixer mitziehen
+if [ -n "$GAME_SINK" ]; then
+  pactl set-sink-volume "$GAME_SINK" 100% 2>/dev/null || true
+  pactl set-sink-mute "$GAME_SINK" 0 2>/dev/null || true
+  pactl set-default-sink "$GAME_SINK" 2>/dev/null || true
+fi
+pactl set-sink-volume gc7_chat 100% 2>/dev/null || true
+pactl set-sink-mute gc7_chat 0 2>/dev/null || true
+
+amixer -c "$IDX" sset Speaker 0dB unmute >/dev/null 2>&1 || true
+amixer -c "$IDX" sset Headset 0dB unmute >/dev/null 2>&1 || true

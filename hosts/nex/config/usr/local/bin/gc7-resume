@@ -1,0 +1,44 @@
+#!/bin/sh
+# Nach Suspend/Resume oder GC7-Replug: Karte ggf. per USB-Reset
+# zurueckholen und das User-Setup (gc7-setup.service) neu starten.
+set -u
+log() { logger -t gc7-resume "$*" 2>/dev/null || true; }
+
+# Kurz warten, bis USB/PipeWire nach dem Resume wieder da ist
+sleep 1
+
+wait_card() {
+  local i=0
+  while [ "$i" -lt 32 ]; do
+    grep -q 'GC7' /proc/asound/cards 2>/dev/null && return 0
+    i=$((i + 1)); sleep 0.25
+  done
+  return 1
+}
+
+if ! wait_card; then
+  log "GC7 nicht gefunden - USB-Reset"
+  /usr/local/bin/gc7-reset --if-missing >/dev/null 2>&1 || true
+  if ! wait_card; then
+    log "GC7 weiterhin nicht gefunden"
+    exit 0
+  fi
+fi
+
+uid=$(id -u mortiferus 2>/dev/null || echo "")
+if [ -z "$uid" ] || [ ! -d "/run/user/$uid" ]; then
+  log "keine User-Session - uebersprungen"
+  exit 0
+fi
+
+i=0
+while [ "$i" -lt 10 ]; do
+  if timeout 10 runuser -u mortiferus -- env XDG_RUNTIME_DIR="/run/user/$uid" \
+       systemctl --user restart gc7-setup.service >/dev/null 2>&1; then
+    log "gc7-setup.service neu gestartet"
+    exit 0
+  fi
+  i=$((i + 1)); sleep 1
+done
+log "gc7-setup.service konnte nicht neu gestartet werden"
+exit 0

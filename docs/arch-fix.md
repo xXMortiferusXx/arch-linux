@@ -757,6 +757,9 @@ verfügbar.
 
 ## 9. GC7 auf 2-Kanal umgebaut (2026-11-25, nex)
 
+> **Historisch:** Der 2-Kanal-Umbau wurde in §20 aufgehoben; Skript und
+> Service heissen seit 2026-12-17 `gc7-setup` / `gc7-setup.service` (§23).
+
 ### Warum
 Im `pro-audio`-Profil liefert der GC7 zwei Playback-PCMs (Game bis 8ch,
 Voice 2ch). SURR lässt sich am Gerät nicht abschalten; bei SURR=0 werden die
@@ -1215,7 +1218,7 @@ nicht. Umgesetzt auf nex und benny; lion per Hand (sudo).
   (8ch/24 Bit, UAC2 Altsetting 6, Kanalmap FL FR RL RR FC LFE SL SR).
   Der 2-Kanal-Umbau vom 2026-11-25 ist damit aufgehoben.
 - `gc7_chat` auf `hw:<card>,1` bleibt als eigener Voice-Sink fuer ChatMix.
-- `gc7-2ch-setup` setzt beim Login Profil, Default-Sink, Sink-Volumes auf
+- `gc7-setup` (damals `gc7-2ch-setup`) setzt beim Login Profil, Default-Sink, Sink-Volumes auf
   `100%` sowie ALSA `Speaker` und `Headset` auf `0 dB` (unmute).
 - `90-gc7.conf`: Profilprioritaet auf 7.1, `GC7 Game (7.1)` ohne erzwungene
   2ch-Kanalmap, Suspend aus + Headroom 512.
@@ -1257,10 +1260,10 @@ bis ca. 130 W statt ca. 115 W ziehen.
 - `hosts/nex/config/usr/local/bin/legion-ai-mode-setup` +
   `legion-ai-mode-dkms.service`: registriert/baut das Modul bei Bedarf per
   DKMS und laedt `legion_ai_mode` beim Boot.
-- `bin/apply-config`: `/usr/src` in die erlaubten Systempfade aufgenommen,
-  damit die Modulquelle beim Apply nicht uebersprungen wird; `dkms` in
-  `hosts/nex/packages.list`; Installer aktiviert den Service in
-  `lib/extras.sh`.
+- `bin/apply-config`: `/usr/src` (und `/usr/lib/systemd/system-sleep`) in die
+  erlaubten Systempfade aufgenommen, damit Modulquelle/Sleep-Hook beim Apply
+  nicht uebersprungen werden; `dkms` in `hosts/nex/packages.list`; Installer
+  aktiviert den Service in `lib/extras.sh`.
 - `legion-ai-apply` (root): prueft Netzteil, setzt `balanced`, schreibt
   `IntelligentSubMode=1`, startet `nvidia-powerd`.
 - `legion-ai-restore`: schreibt `IntelligentSubMode=0`.
@@ -1302,3 +1305,43 @@ Das bestehende ISO holt bei `install-arch` das komplette Repo von `main`
 (online) – der Fix ist dort sofort aktiv. Nur der Offline-Fallback nutzt die
 eingebettete Fassung; dafuer ein neues ISO bauen (oder nicht-interaktiv
 `--gaming <dev> --format-gaming`).
+
+---
+
+## 23. GC7: Auto-Setup nach Resume/Replug + sauberer Name (2026-12-17, nex)
+
+**Problem:** Beim Standby verliert der GC7 Strom/LEDs und wird danach neu
+erkannt. `gc7-setup` lief bisher nur beim Login; nach Resume/Replug konnte
+das 7.1-Profil, `gc7_chat`, der Default-Sink oder der Pegel (Hardware wieder
+-25 dB) fehlen.
+
+**Umbau:**
+- `gc7-2ch-setup` -> `gc7-setup`, `gc7-2ch.service` -> `gc7-setup.service`
+  (historischer 2ch-Name entfernt; Symlink `default.target.wants` neu).
+- `gc7-setup` wartet auf PipeWire/GC7, zerstoert einen alten `gc7_chat`-Node
+  und legt ihn mit der aktuellen Karten-ID neu an (wichtig bei neuer
+  Karten-Indexierung nach Replug), setzt 7.1-Profil + Default-Sink +
+  100 %/0 dB (`Speaker` + `Headset`).
+- **udev:** `99-gc7.rules` setzt bei USB-`add` zusaetzlich
+  `TAG+="systemd", ENV{SYSTEMD_WANTS}+="gc7-resume-setup.service"`
+  (Hotplug/Resume).
+- **systemd-sleep:** `/usr/lib/systemd/system-sleep/50-gc7-resume` startet
+  nach `post` asynchron `gc7-resume-setup.service` (nicht blockieren, weil
+  `user.slice` waehrend der Hooks eingefroren ist).
+- **`gc7-resume-setup.service` -> `/usr/local/bin/gc7-resume`:**
+  wartet bis 8 s auf den GC7, ruft bei fehlender Karte
+  `gc7-reset --if-missing` (USB-Replug), wartet erneut und startet dann
+  `gc7-setup.service` im User-System via `runuser` neu; Logs via `logger -t
+  gc7-resume` (Journal).
+- `bin/apply-config` erlaubt zusaetzlich `/usr/lib/systemd/system-sleep/*`.
+
+**Live verifiziert:**
+- `systemctl --user restart gc7-setup.service`: `gc7_chat` wird neu erzeugt
+  (neue Sink-Instanz), 7.1/8ch Default-Sink, Volumes 100 %, Mixer 0 dB.
+- `sudo gc7-resume`: Invocation-ID von `gc7-setup.service` wechselt,
+  Journal `gc7-setup.service neu gestartet`.
+- `udevadm trigger --action=add` auf dem GC7-USB-Device: startet
+  `gc7-resume-setup.service`, User-Setup wird neu gestartet.
+- Sleep-Hook direkt (`50-gc7-resume post suspend`) getestet: gleiches
+  Ergebnis. Echter Suspend/Resume-Test bleibt dem naechsten Standby
+  vorbehalten; Logs zeigen `gc7-resume` im Journal.

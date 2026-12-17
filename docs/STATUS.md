@@ -268,7 +268,7 @@ eigenes Repo.
 | `legion` (Akku 60 %, iwlmvm, irqbalance, µcode) | Unit+Skript, modprobe, `amd-ucode` | ✅ |
 | `bpftune` (Netzwerk-Auto-Tuning) | `bpftune-git` (chaotic) + `bpftune.service` | ✅ |
 | `touchpad` | `touchpad-toggle` + udev | ✅ |
-| `audio-gc7` | PipeWire/WirePlumber/udev/`gc7-reset` | ✅ (7.1/8ch + `gc7_chat`-Sink, Pegel 0 dB, ChatMix live geprüft) |
+| `audio-gc7` | PipeWire/WirePlumber/udev/`gc7-reset`, `gc7-setup`, `gc7-resume` | ✅ (7.1/8ch + `gc7_chat`-Sink, Pegel 0 dB, Auto-Setup nach Resume/Replug) |
 | `legion-ai` | DKMS `legion_ai_mode` + Setup-Service, `legion-ai-apply`/`restore`, `game-performance` (nex) | ✅ (Balanced + SubMode 1/0 geschaltet; 130-W-Lasttest im Spiel offen) |
 | `gaming` (steam, gamescope, udev, scripts, sunshine, faugus) | Pakete, 99-gaming.rules, `game-performance`, Steam-Wrapper, LizardByte, `cap_sys_nice`, `FAUGUS` | ✅ |
 | `cachyos-tools` (zink-run, dlss-swapper) | `usr/local/bin` | ✅ |
@@ -429,7 +429,7 @@ sudo legion-ai-apply          # Legion-AI: Balanced + IntelligentSubMode=1 + nvi
 sudo legion-ai-restore        # IntelligentSubMode=0
 nvidia-offload <programm>      # oder prime-run
 gc7-reset                      # GC7 nach USB-Lock zurücksetzen
-systemctl --user restart gc7-2ch.service   # GC7: 7.1-Profil + Voice-Sink + Pegel neu
+systemctl --user restart gc7-setup.service   # GC7: 7.1-Profil + Voice-Sink + Pegel neu
 sudo nft list ruleset          # Firewall ansehen
 snapper -c root list           # Snapshots (nur @)
 systemctl list-timers          # Scrub/Balance/fstrim/snapper/arch-update
