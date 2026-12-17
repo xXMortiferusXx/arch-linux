@@ -1408,7 +1408,8 @@ Jugendschutz; der Server wird im AdGuard-Dashboard als `lion-pc` gefuehrt
 (Server-ID `eef4365c`).
 
 **AdGuard-Server `lion-pc`:**
-- Blocklisten: AdGuard DNS-Filter (1/1 aktiv)
+- Blocklisten: AdGuard DNS-Filter, Peter Lowe's Blocklist, HaGeZi's Normal
+  Blocklist (3/3 aktiv, wie beim FritzBox-Server)
 - Sicherheit: aktiv; Bösartige/Phishing/Betrug, neu registrierte Domains,
   Typosquatting, IDN-Homograph alle an
 - Kindersicherung: aktiv; Erwachsenen-Websites blockiert, Sichere Suche an,
