@@ -1,0 +1,12 @@
+[Unit]
+Description=Legion AI mode: DKMS-Modul sicherstellen und laden
+After=local-fs.target
+Before=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/legion-ai-mode-setup
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1231,3 +1231,49 @@ amixer -c 0 sget Speaker | Headset
 /proc/asound/card0/stream0 (waehrend 8ch-Testton)
   Altset = 6, S24_3LE, 8 Kanale, 48000 Hz
 ```
+
+---
+
+## 21. Legion AI Engine (`IntelligentSubMode`) unter Linux (2026-12-17, nex)
+
+**Ziel:** Windows-LLT-Verhalten ohne LLL/Performance-Modus:
+Balanced (weisse LED) + `IntelligentSubMode=1` + `nvidia-powerd` -> GPU darf
+bis ca. 130 W statt ca. 115 W ziehen.
+
+**Was auf nex vorhanden war:**
+- Kernel `7.3.8-arch1-1` mit Mainline `lenovo_wmi_gamezone`;
+  `platform_profile` unterstuetzt `low-power balanced performance custom`,
+  aktiv `balanced`.
+- `nvidia-powerd` enabled/aktiv; `dkms` + `linux-headers` vorhanden.
+- `IntelligentSubMode` (WMI-Methode 57/58, GUID
+  `887B54E3-DDDC-4B2C-8B88-68A26A8835D0`) fehlte.
+- Mainline exponiert keine CPU-/GPU-Powerlimits oder Fan-Tabelle -> LLL
+  bleibt fuer Custom/Fan optional, fuer AI nicht noetig.
+
+**Umgesetzt:**
+- DKMS-Modul `legion_ai_mode` unter
+  `hosts/nex/config/usr/src/legion-ai-mode-1.0/` (`legion_ai_mode.c`,
+  `Makefile`, `dkms.conf`); legt `/proc/legion_ai_mode` an.
+- `hosts/nex/config/usr/local/bin/legion-ai-mode-setup` +
+  `legion-ai-mode-dkms.service`: registriert/baut das Modul bei Bedarf per
+  DKMS und laedt `legion_ai_mode` beim Boot.
+- `legion-ai-apply` (root): prueft Netzteil, setzt `balanced`, schreibt
+  `IntelligentSubMode=1`, startet `nvidia-powerd`.
+- `legion-ai-restore`: schreibt `IntelligentSubMode=0`.
+- `game-performance` auf nex ersetzt (nur nex-Datei; benny/lion behalten
+  ihren Performance-Wrapper): gleiche Nutzung wie vorher, aber Balanced +
+  AI statt Performance + Helligkeit/Inhibit; beim Beenden SubMode 0,
+  Balanced und 80 % Helligkeit.
+
+**Live getestet:**
+- `make` gegen `7.3.8-arch1-1`: baut fehlerfrei; `insmod`/`rmmod` sauber.
+- `/proc/legion_ai_mode`: Get liefert `0`; `echo 1` -> `1`, `echo 0` -> `0`.
+- `sudo legion-ai-apply`: `balanced`, AI `1`, `nvidia-powerd` active;
+  `legion-ai-restore`: AI `0`.
+- `game-performance sleep 6`: waehrenddessen AI `1`, balanced, Helligkeit
+  100 %; danach AI `0`, balanced, Helligkeit 80 %.
+- DKMS: `legion-ai-mode/1.0, 7.3.8-arch1-1, x86_64: installed`.
+- Hinweis: `glxgears`/leichte OpenGL-Last verifiziert das Schalten, nicht
+  die volle 130-W-Leistungsaufnahme; dafuer unter Last am Netzteil
+  `nvidia-smi --query-gpu=power.limit,power.draw,utilization.gpu,temperature.gpu --format=csv`
+  beobachten.

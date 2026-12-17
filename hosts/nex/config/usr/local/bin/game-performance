@@ -1,20 +1,27 @@
 #!/bin/sh
-# aus modules/programs/gaming/scripts.nix: Performance-Profil + volle
-# Helligkeit + Inhibit; beim Beenden zurueck auf balanced/80 %.
-# EPP/Governor macht power-profiles-daemon (set performance).
+# game-performance (nex): LLT-AI-Weg statt Performance-Modus.
+# Balanced + IntelligentSubMode=1 + nvidia-powerd + volle Helligkeit + Inhibit;
+# beim Beenden zurueck auf balanced/80 % und IntelligentSubMode=0.
 set -u
 PCTL=powerprofilesctl
 BCTL=brightnessctl
+APPLY=/usr/local/bin/legion-ai-apply
+RESTORE=/usr/local/bin/legion-ai-restore
 
 $BCTL set 100% 2>/dev/null
-$PCTL set performance 2>/dev/null
+$PCTL set balanced 2>/dev/null
+
+if ! sudo -n "$APPLY" 2>/dev/null; then
+  echo "[game-performance] WARN: Legion-AI konnte nicht aktiviert werden - starte trotzdem." >&2
+fi
 
 restore() {
+  sudo -n "$RESTORE" 2>/dev/null || true
   $PCTL set balanced 2>/dev/null
   $BCTL set 80% 2>/dev/null
 }
 trap restore EXIT
 
-echo "--- BEAST MODE: Performance-Profile + Inhibit ---"
-systemd-inhibit --why "game-performance running" "$@"
+echo "--- LEGION AI: Balanced + IntelligentSubMode + Inhibit ---"
+systemd-inhibit --why "game-performance (Legion AI) running" "$@"
 exit $?

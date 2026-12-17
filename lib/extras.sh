@@ -500,6 +500,10 @@ extras_services() {
     arch-chroot "$TARGET" systemctl enable legion-conservation-mode.service >/dev/null 2>&1 \
       || ui_warn "legion-conservation-mode.service nicht aktivierbar"
   fi
+  if [ -f "$TARGET/etc/systemd/system/legion-ai-mode-dkms.service" ]; then
+    arch-chroot "$TARGET" systemctl enable legion-ai-mode-dkms.service >/dev/null 2>&1 \
+      || ui_warn "legion-ai-mode-dkms.service nicht aktivierbar"
+  fi
   if [ "${GPU:-nvidia}" = nvidia ]; then
     for unit in nvidia-suspend.service nvidia-resume.service nvidia-hibernate.service; do
       arch-chroot "$TARGET" systemctl enable "$unit" >/dev/null 2>&1 \

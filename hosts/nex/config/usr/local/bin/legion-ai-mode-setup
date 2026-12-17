@@ -1,0 +1,18 @@
+#!/bin/sh
+# Stellt sicher, dass das DKMS-Modul legion_ai_mode fuer den laufenden
+# Kernel gebaut/installiert und geladen ist.
+set -u
+NAME="legion-ai-mode"
+VER="1.0"
+MOD="legion_ai_mode"
+KVER="$(uname -r)"
+
+command -v dkms >/dev/null 2>&1 || exit 0
+
+if ! dkms status -m "$NAME" -v "$VER" 2>/dev/null | grep -q "$KVER.*installed"; then
+  dkms add     -m "$NAME" -v "$VER" >/dev/null 2>&1 || true
+  dkms build   -m "$NAME" -v "$VER" -k "$KVER" >/dev/null 2>&1 || true
+  dkms install -m "$NAME" -v "$VER" -k "$KVER" >/dev/null 2>&1 || true
+fi
+
+modprobe "$MOD" 2>/dev/null || true

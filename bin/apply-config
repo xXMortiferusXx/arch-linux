@@ -11,7 +11,7 @@
 #   sudo ./bin/apply-config --restore 2026-11-26_113000
 #
 # Verwaltet werden:
-#   * shared/config + hosts/<host>/config          -> /etc, /usr/local, /usr/share
+#   * shared/config + hosts/<host>/config          -> /etc, /usr/local, /usr/share, /usr/src
 #   * shared/home + hosts/<host>/home, aber NUR die
 #     unten in HOME_PREFIXES gelisteten Pfade      -> ~ des aufrufenden Users
 #
@@ -110,7 +110,7 @@ collect_system() {
   while IFS= read -r rel; do
     case "$rel" in README.md|*/README.md) continue ;; esac
     case "/$rel" in
-      /etc/*|/usr/local/*|/usr/share/*) add_file "$root/$rel" "/$rel" root ;;
+      /etc/*|/usr/local/*|/usr/share/*|/usr/src/*) add_file "$root/$rel" "/$rel" root ;;
       *) warn "uebersprungen (Pfad nicht erlaubt): /$rel" ;;
     esac
   done < <(cd "$root" && find . -type f -printf '%P\n' | LC_ALL=C sort)

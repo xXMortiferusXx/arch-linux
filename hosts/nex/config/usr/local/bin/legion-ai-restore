@@ -1,0 +1,20 @@
+#!/bin/sh
+# legion-ai-restore - LLT AI Engine wieder ausschalten (IntelligentSubMode=0).
+set -u
+
+log() { printf '[legion-ai] %s\n' "$*"; }
+
+if [ "$(id -u)" -ne 0 ]; then
+  log "muss als root laufen (sudo)" >&2
+  exit 1
+fi
+
+if [ -e /proc/legion_ai_mode ]; then
+  if ! echo 0 > /proc/legion_ai_mode 2>/dev/null; then
+    log "FEHLER: IntelligentSubMode=0 konnte nicht gesetzt werden" >&2
+    exit 1
+  fi
+  log "IntelligentSubMode=$(cat /proc/legion_ai_mode 2>/dev/null)"
+else
+  log "WARN: /proc/legion_ai_mode fehlt"
+fi

@@ -148,7 +148,8 @@ NVIDIA offene Module (`nvidia-open-dkms`), PRIME-Offload (`nvidia-offload`),
 Dynamic Boost (`nvidia-powerd`), Power-Management (`NVreg_*`,
 `nvidia-suspend/resume/hibernate`), Legion-Akku-Limit, Touchpad-Toggle,
 GC7-Audio (Clock, 7.1-Profil/8ch, WirePlumber, Pegel-Fix, `gc7-reset`),
-Sunshine (LizardByte-Repo), kein sshd.
+Legion AI Engine (`legion_ai_mode`-DKMS, `legion-ai-apply`/`restore`,
+`game-performance` als AI-Wrapper), Sunshine (LizardByte-Repo), kein sshd.
 
 ### lion-pc (Ryzen 5 1500X + Radeon RX 590)
 AMD/RADV (`mesa`, `vulkan-radeon`, `lib32-*`), radeonsi-Env, `scx_lavd`
@@ -297,8 +298,11 @@ eigenes Repo.
 - **Noctalia**: das Plugin `avivbintangaringga/nix-monitor` (Bar-Widget +
   `update_command`) ist entfernt – es ruft `nixos-update` auf. `discord_binary`
   zeigt auf `/usr/bin/discord` statt auf einen Nix-Profil-Pfad.
-- **`game-performance`**: Performance-Profil + Inhibit + Helligkeit; nex nutzt
-  brightnessctl, lion ddcutil. EPP/Governor macht power-profiles-daemon.
+- **`game-performance`**: auf lion/benny Performance-Profil + Inhibit +
+  Helligkeit (lion: ddcutil). Auf **nex** ersetzt durch den Legion-AI-Weg:
+  Balanced + `IntelligentSubMode=1` + `nvidia-powerd` + Inhibit +
+  `brightnessctl`; beim Beenden zurueck auf Balanced/80 % und SubMode 0.
+  EPP/Governor macht power-profiles-daemon.
 - **Zink/dlss-Wrapper**, **thunar-extract**, **touchpad-toggle**,
   **legion-conservation-mode**, **gc7-reset** liegen in `usr/local/bin`.
 - `rootflags=subvol=@` steht doppelt in der Cmdline (GRUB ergänzt es selbst) –
@@ -417,7 +421,9 @@ sudo arch-apply --restore last      # letzten Apply zurückrollen
 arch-check          # ausstehende Updates (pacman+chaotic+AUR), Orphans, Reboot
 arch-clean          # Orphans, paccache, paru-Cache, Journal
 arch-update         # interaktiver Updater (Tray + Timer laufen automatisch)
-game-performance <spiel>
+game-performance <spiel>       # nex: Balanced + Legion-AI; lion/benny: Performance
+sudo legion-ai-apply          # Legion-AI: Balanced + IntelligentSubMode=1 + nvidia-powerd
+sudo legion-ai-restore        # IntelligentSubMode=0
 nvidia-offload <programm>      # oder prime-run
 gc7-reset                      # GC7 nach USB-Lock zurücksetzen
 systemctl --user restart gc7-2ch.service   # GC7: 7.1-Profil + Voice-Sink + Pegel neu

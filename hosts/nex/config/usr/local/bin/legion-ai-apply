@@ -1,0 +1,66 @@
+#!/bin/sh
+# legion-ai-apply - LLT AI Engine unter Linux:
+# Balanced + IntelligentSubMode=1 + nvidia-powerd (nur am Netzteil).
+set -u
+
+log() { printf '[legion-ai] %s\n' "$*"; }
+
+if [ "$(id -u)" -ne 0 ]; then
+  log "muss als root laufen (sudo)" >&2
+  exit 1
+fi
+
+# Wie unter Windows LLT: AI Engine nur am Netzteil
+AC=""
+for p in /sys/class/power_supply/*; do
+  [ -r "$p/type" ] || continue
+  if [ "$(cat "$p/type" 2>/dev/null)" = "Mains" ]; then
+    AC=$(cat "$p/online" 2>/dev/null || echo 0)
+    break
+  fi
+done
+if [ -n "$AC" ] && [ "$AC" != "1" ]; then
+  log "Netzteil nicht verbunden - AI Engine nicht aktiviert" >&2
+  exit 1
+fi
+
+# Modul laden falls noetig
+if [ ! -e /proc/legion_ai_mode ]; then
+  modprobe legion_ai_mode 2>/dev/null || /usr/local/bin/legion-ai-mode-setup 2>/dev/null || true
+fi
+if [ ! -e /proc/legion_ai_mode ]; then
+  log "FEHLER: /proc/legion_ai_mode fehlt (Modul nicht geladen)" >&2
+  exit 1
+fi
+
+# Balanced-Profil: bevorzugt ueber power-profiles-daemon, sonst sysfs
+if command -v powerprofilesctl >/dev/null 2>&1; then
+  powerprofilesctl set balanced >/dev/null 2>&1 || true
+fi
+
+PROF=""
+for p in /sys/class/platform-profile/platform-profile-*/; do
+  [ -e "${p}name" ] || continue
+  if [ "$(cat "${p}name" 2>/dev/null)" = "lenovo-wmi-gamezone" ]; then
+    PROF="${p}profile"
+    break
+  fi
+done
+if [ -n "$PROF" ] && [ "$(cat "$PROF" 2>/dev/null)" != "balanced" ]; then
+  echo balanced > "$PROF" 2>/dev/null || true
+fi
+if [ -z "$PROF" ] && [ -w /sys/firmware/acpi/platform_profile ] \
+   && [ "$(cat /sys/firmware/acpi/platform_profile 2>/dev/null)" != "balanced" ]; then
+  echo balanced > /sys/firmware/acpi/platform_profile 2>/dev/null || true
+fi
+
+if ! echo 1 > /proc/legion_ai_mode 2>/dev/null; then
+  log "FEHLER: IntelligentSubMode=1 konnte nicht gesetzt werden" >&2
+  exit 1
+fi
+
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl start nvidia-powerd >/dev/null 2>&1 || true
+fi
+
+log "balanced + IntelligentSubMode=$(cat /proc/legion_ai_mode 2>/dev/null) (nvidia-powerd: $(systemctl is-active nvidia-powerd 2>/dev/null || echo '?'))"
