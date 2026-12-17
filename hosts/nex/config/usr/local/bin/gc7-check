@@ -1,0 +1,125 @@
+#!/bin/sh
+# gc7-check: read-only Diagnose der GC7-Audio-Kette (nex).
+# Aendert nichts. Zeigt Sink-/Hardware-Pegel, Routing, Formate, Filter und
+# Resume-Services, damit kuenftige Lautstaerke-/Detailprobleme sofort
+# vergleichbar sind.
+set -u
+LC_ALL=C
+export LC_ALL
+
+WARNINGS=0
+say() { printf '\n== %s ==\n' "$*"; }
+warn() { printf 'WARN: %s\n' "$*" >&2; WARNINGS=$((WARNINGS + 1)); }
+
+GAME=""
+for s in $(pactl list short sinks 2>/dev/null | awk '{print $2}'); do
+  case "$s" in
+    *Sound_Blaster_GC7*analog-surround-71) GAME="$s" ;;
+  esac
+done
+IDX=$(awk '/\[GC7[ ]*\]/{print $1}' /proc/asound/cards 2>/dev/null | head -1)
+
+say "GC7 / ALSA"
+if [ -n "${IDX:-}" ]; then
+  echo "Karte: /dev/snd card $IDX (GC7)"
+  grep -A1 -E '\[GC7[ ]*\]' /proc/asound/cards 2>/dev/null | head -4
+else
+  warn "GC7 nicht in /proc/asound/cards"
+fi
+
+say "Default-Sink / Sinks"
+DEFAULT=$(pactl get-default-sink 2>/dev/null || true)
+echo "Default-Sink: ${DEFAULT:-?}"
+pactl list short sinks 2>/dev/null || true
+if [ -z "$GAME" ]; then
+  warn "GC7 Game (7.1)-Sink fehlt"
+elif [ "$DEFAULT" != "$GAME" ]; then
+  warn "Default-Sink ist nicht GC7 Game (7.1)"
+fi
+if pactl list short sinks 2>/dev/null | grep -qE 'effect_|\.eq'; then
+  warn "virtueller EQ-Sink vorhanden"
+else
+  echo "virtuelle EQ-Sinks: keine (OK)"
+fi
+
+say "Pegel (GC7-Knopf = echter Hardware-Wert)"
+SPK_DB=""
+if [ -n "${IDX:-}" ]; then
+  SPK=$(amixer -c "$IDX" sget Speaker 2>/dev/null | sed -n '/Mono: Playback/p' | sed 's/^[[:space:]]*//')
+  HDS=$(amixer -c "$IDX" sget Headset 2>/dev/null | sed -n '/Mono: Playback/p' | sed 's/^[[:space:]]*//')
+  echo "ALSA Speaker: ${SPK:-?}"
+  echo "ALSA Headset: ${HDS:-?}"
+  SPK_DB=$(printf '%s\n' "$SPK" | sed -n 's/.*\[\(-\?[0-9][0-9.]*\)dB\].*/\1/p')
+fi
+if [ -n "$GAME" ]; then
+  GAME_VOL=$(pactl get-sink-volume "$GAME" 2>/dev/null | head -1)
+  echo "GC7 Game sink: $GAME_VOL"
+  echo "GC7 Game mute: $(pactl get-sink-mute "$GAME" 2>/dev/null || echo '?')"
+  GAME_DB=$(printf '%s\n' "$GAME_VOL" | sed -n 's/.*\/ *\(-\?[0-9][0-9.]*\) dB.*/\1/p' | head -1)
+  if [ -n "${SPK_DB:-}" ] && [ -n "${GAME_DB:-}" ]; then
+    if awk -v a="$GAME_DB" -v b="$SPK_DB" 'BEGIN{d=a-b; if (d<0) d=-d; exit !(d<=0.05)}'; then
+      echo "Pegel-Check: OK (Sink ${GAME_DB} dB == Speaker ${SPK_DB} dB, keine Zusatzdaempfung)"
+    else
+      warn "Sink (${GAME_DB} dB) und Speaker (${SPK_DB} dB) weichen ab"
+    fi
+  fi
+fi
+if pactl list short sinks 2>/dev/null | grep -q 'gc7_chat'; then
+  echo "gc7_chat Volume: $(pactl get-sink-volume gc7_chat 2>/dev/null | head -1)"
+  echo "gc7_chat Mute: $(pactl get-sink-mute gc7_chat 2>/dev/null || echo '?')"
+else
+  warn "gc7_chat-Sink fehlt"
+fi
+
+say "Filter / EQ"
+if [ -e /etc/pipewire/pipewire.conf.d/99-gc7-eq.conf ] || [ -e /etc/pipewire/mmx330-filters.txt ]; then
+  warn "alte EQ-Dateien (99-gc7-eq.conf/mmx330-filters.txt) vorhanden"
+else
+  echo "alte EQ-Dateien: nicht vorhanden (OK)"
+fi
+FILTERS=$(pw-cli list-objects Module 2>/dev/null | grep -c 'libpipewire-module-filter-chain' || true)
+echo "filter-chain Module: ${FILTERS:-0}"
+[ "${FILTERS:-0}" -gt 0 ] && warn "filter-chain-Modul geladen"
+echo "aktive Konfigurationen:"
+for f in /etc/pipewire/pipewire.conf.d/99-gc7-clock.conf \
+         /etc/wireplumber/wireplumber.conf.d/90-gc7.conf \
+         /etc/udev/rules.d/99-gc7.rules; do
+  [ -f "$f" ] && echo "  OK $f" || warn "fehlt: $f"
+done
+
+say "GC7 Stream / Format"
+if [ -n "${IDX:-}" ]; then
+  sed -n '1,14p' "/proc/asound/card${IDX}/stream0" 2>/dev/null \
+    | grep -E 'Status:|Interface =|Altset =' | head -4
+  echo "hw_params (aktives Format):"
+  sed -n '1,8p' "/proc/asound/card${IDX}/pcm0p/sub0/hw_params" 2>/dev/null || true
+fi
+
+say "Aktive Streams"
+if pactl list short sink-inputs 2>/dev/null | grep -q .; then
+  pactl list sink-inputs 2>/dev/null \
+    | grep -E '^[[:space:]]*(Sink Input|Sink:|Volume:|Mute:|Corked:|application\.name|media\.name)' || true
+else
+  echo "(keine aktiven Streams)"
+fi
+
+say "WirePlumber-State"
+if [ -f "$HOME/.local/state/wireplumber/default-profile" ]; then
+  grep -i 'Sound_Blaster_GC7' "$HOME/.local/state/wireplumber/default-profile" 2>/dev/null || true
+fi
+if [ -f "$HOME/.local/state/wireplumber/default-routes" ]; then
+  grep -i 'Sound_Blaster_GC7.*analog-output-speaker' "$HOME/.local/state/wireplumber/default-routes" 2>/dev/null || true
+fi
+
+say "Services / Resume-Log"
+echo "gc7-setup: enabled=$(systemctl --user is-enabled gc7-setup.service 2>/dev/null || echo '?') active=$(systemctl --user is-active gc7-setup.service 2>/dev/null || echo '?')"
+systemctl --user show -p ActiveEnterTimestamp -p InvocationID gc7-setup.service 2>/dev/null | sed 's/^/  /'
+echo "letzte gc7-resume-Meldungen:"
+journalctl -t gc7-resume -n 5 --no-pager 2>/dev/null || echo "  (Journal nicht lesbar)"
+
+if [ "$WARNINGS" -eq 0 ]; then
+  printf '\nFazit: alles unauffaellig (0 Warnungen)\n'
+  exit 0
+fi
+printf '\nFazit: %s Warnung(en) - siehe oben\n' "$WARNINGS"
+exit 1

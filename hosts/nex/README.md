@@ -23,6 +23,7 @@ Ryzen 5 5600H, RTX 3070 Laptop, 2 TB Samsung 980 PRO als `/gaming`
 | `config/usr/local/bin/gc7-setup` | Setup (Login/Resume/Hotplug): 7.1-Profil, `gc7_chat` neu anlegen, Default-Sink; **Pegel bleiben unangetastet (GC7-Knopf)** |
 | `config/etc/systemd/user/gc7-setup.service` | Startet `gc7-setup` beim Login |
 | `config/usr/local/bin/gc7-resume` | Root: nach Resume/Replug auf GC7 warten, ggf. `gc7-reset --if-missing`, User-Setup neu starten |
+| `config/usr/local/bin/gc7-check` | Read-only-Diagnose: Sink/Hardware-Pegel, Filter/EQ, Stream-Format, aktive Streams, Services |
 | `config/etc/systemd/system/gc7-resume-setup.service` | Oneshot-Service fuer `gc7-resume` (durch udev/systemd-sleep angestossen) |
 | `config/usr/lib/systemd/system-sleep/50-gc7-resume` | Sleep-Hook: stoesst `gc7-resume-setup.service` nach Resume asynchron an |
 | `config/etc/udev/rules.d/99-gc7.rules` | GC7-Autosuspend aus + `SYSTEMD_WANTS` bei USB-Replug/Resume |

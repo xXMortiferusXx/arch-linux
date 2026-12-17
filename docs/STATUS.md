@@ -430,6 +430,7 @@ sudo legion-ai-restore        # IntelligentSubMode=0
 nvidia-offload <programm>      # oder prime-run
 gc7-reset                      # GC7 nach USB-Lock zurücksetzen
 systemctl --user restart gc7-setup.service   # GC7: 7.1-Profil + Voice-Sink neu (Pegel unangetastet)
+gc7-check                      # GC7-Audiokette read-only pruefen (Pegel/Filter/Format/Streams)
 sudo nft list ruleset          # Firewall ansehen
 snapper -c root list           # Snapshots (nur @)
 systemctl list-timers          # Scrub/Balance/fstrim/snapper/arch-update

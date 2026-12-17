@@ -1374,3 +1374,27 @@ entfernten MMX-330-Preamp (-9,3 dB) und den direkten 7.1-Pfad.
 `systemctl --user restart gc7-setup.service` und `sudo gc7-resume`:
 `Pactl`-Sink-Volume und `amixer Speaker/Headset` identisch; keine
 Aenderung durch das Setup.
+
+---
+
+## 25. GC7-Diagnose `gc7-check` (read-only, 2026-12-17)
+
+Damit kuenftige Lautstaerke-/Detailprobleme nachvollziehbar bleiben, gibt es
+`/usr/local/bin/gc7-check` (`hosts/nex/config/usr/local/bin/gc7-check`).
+Das Skript aendert nichts und prueft:
+
+- GC7-Karte in `/proc/asound/cards`, Default-Sink, Sink-Liste
+- Sink-Pegel vs. ALSA `Speaker`/`Headset` (dB-Vergleich; warnt bei
+  Abweichung/Zusatzdaempfung) und `gc7_chat`
+- Filter/EQ: alte `99-gc7-eq.conf`/`mmx330-filters.txt`, geladene
+  `filter-chain`-Module, virtuelle EQ-Sinks
+- Stream: `stream0`-Status/Altset + aktives Format aus `hw_params`
+- aktive Streams inkl. App-Volume/Mute
+- WirePlumber `default-profile`/`default-routes`, `gc7-setup`-Status und
+  letzte `gc7-resume`-Journalmeldungen
+- Fazit mit Warnungszaehler (Exit 0 = sauber, 1 = Warnungen)
+
+**Beispiel aktuell:** 7.1/8ch `s24le`/`S24_3LE` 48 kHz, Altset 6,
+Default `analog-surround-71`, Sink- und Speaker-dB identisch
+(`-14,24 dB`), keine EQ-Dateien/Filter, Firefox-Stream 100 %/0 dB,
+`gc7-setup` enabled/active, `Fazit: alles unauffaellig (0 Warnungen)`.
