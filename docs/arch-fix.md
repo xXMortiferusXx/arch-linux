@@ -1281,3 +1281,22 @@ bis ca. 130 W statt ca. 115 W ziehen.
   die volle 130-W-Leistungsaufnahme; dafuer unter Last am Netzteil
   `nvidia-smi --query-gpu=power.limit,power.draw,utilization.gpu,temperature.gpu --format=csv`
   beobachten.
+
+---
+
+## 22. Installer-Picker: Windows-NVMe (NTFS ohne Label) fehlte (2026-12-17, nex)
+
+**Symptom:** Im interaktiven Installer tauchte die Samsung-NVMe mit
+NTFS-Partition nicht im Spiele-Platten-Picker auf; Formatieren war so nicht
+auswaehlbar.
+
+**Ursache:** `pick_gaming` las `lsblk -ln -o NAME,SIZE,FSTYPE,LABEL,TYPE`
+mit `read -r`. Bei leerem `LABEL` (Windows-NTFS-Partition ohne Label) bzw.
+leerem `FSTYPE` (ganze Platte) fallen die leeren Spalten weg, `TYPE` rutscht
+in ein anderes Feld -> `case "$type"` verwarf den Eintrag.
+
+**Fix:** `pick_gaming` nutzt jetzt `lsblk -P -o ...` (`KEY="value"`) und
+liest die Felder per Regex aus; damit erscheinen auch Platten/Partitionen
+mit leeren Feldern (inkl. ganzer NVMe und der unbenannten NTFS-Partition).
+Fuer bestehende ISOs: mit `--gaming /dev/nvme1n1 --format-gaming` (oder
+neues ISO aus `main` bauen) formatieren.

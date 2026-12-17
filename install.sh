@@ -107,8 +107,18 @@ pick_disk() {
 
 # --- Vorhandene Spiele-Platte (optional, wird NICHT formatiert) -----------
 pick_gaming() {
-  local devs=() labels=() name size fstype label type fstxt
-  while read -r name size fstype label type; do
+  local devs=() labels=() line name size fstype label type fstxt
+  # lsblk -P (KEY="value"): leere Felder wie LABEL=""/FSTYPE="" bleiben
+  # erhalten. Mit lsblk -ln wuerden sie wegfallen und TYPE verrutschen ->
+  # NTFS-Partitionen ohne Label (z. B. Windows-Platten) fehlten im Picker.
+  while IFS= read -r line; do
+    name="" size="" fstype="" label="" type=""
+    if [[ $line =~ ^NAME=\"([^\"]*)\" ]]; then name="${BASH_REMATCH[1]}"; fi
+    if [[ $line =~ [[:space:]]SIZE=\"([^\"]*)\" ]]; then size="${BASH_REMATCH[1]}"; fi
+    if [[ $line =~ [[:space:]]FSTYPE=\"([^\"]*)\" ]]; then fstype="${BASH_REMATCH[1]}"; fi
+    if [[ $line =~ [[:space:]]LABEL=\"([^\"]*)\" ]]; then label="${BASH_REMATCH[1]}"; fi
+    if [[ $line =~ [[:space:]]TYPE=\"([^\"]*)\" ]]; then type="${BASH_REMATCH[1]}"; fi
+    [ -n "$name" ] || continue
     case "$type" in
       disk|part) ;;
       *) continue ;;
@@ -123,7 +133,7 @@ pick_gaming() {
     devs+=("/dev/$name")
     fstxt="${fstype:-leer}"
     labels+=("$(printf '%-14s %8s  %-6s %s' "/dev/$name" "$size" "$fstxt" "$label")")
-  done < <(lsblk -ln -o NAME,SIZE,FSTYPE,LABEL,TYPE 2>/dev/null)
+  done < <(lsblk -P -o NAME,SIZE,FSTYPE,LABEL,TYPE 2>/dev/null)
 
   if [ "${#devs[@]}" -eq 0 ]; then
     ui_info "keine weitere Platte gefunden"
