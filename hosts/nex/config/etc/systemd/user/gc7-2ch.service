@@ -1,5 +1,5 @@
 [Unit]
-Description=GC7: 2-Kanal-Profil + Voice-Sink (ChatMix)
+Description=GC7: 7.1-Profil + Voice-Sink + Pegel (ChatMix)
 After=pipewire.service wireplumber.service
 Wants=pipewire.service wireplumber.service
 PartOf=graphical-session.target

@@ -1193,3 +1193,41 @@ grub-mkconfig -o /boot/grub/grub.cfg
 
 Betrifft nur bestehende Systeme – `apply-config` verwaltet `/boot` bewusst
 nicht. Umgesetzt auf nex und benny; lion per Hand (sudo).
+
+---
+
+## 20. GC7: 7.1 zurueck + volle Lautstaerke (2026-12-17, nex)
+
+**Symptom:** Der GC7 ist unter Linux deutlich leiser als unter Windows.
+
+**Ursachen (live gemessen/geprueft):**
+- Der Hardware-Mixer des GC7 stand auf `-25,02 dB` (`Speaker` und `Headset`
+  = 587/854); der PipeWire-Sink spiegelte das als `38 % / -25,02 dB`.
+- Die AutoEQ-Kette (MMX 330 Pro) zog zusaetzlich `Preamp: -9.3 dB`
+  (Messung mit 1-kHz-Sinus: ca. 3 dB zusaetzlich zu den Filtern).
+- Zusammen ca. 34 dB Pegelverlust gegenueber der Windows-Referenz
+  (dort 100 % / 0 dB, ohne APO/EQ).
+
+**Fix:**
+- `99-gc7-eq.conf` und `mmx330-filters.txt` entfernt – die Games laufen
+  wieder direkt auf den GC7 (wie unter Windows mit `usbaudio2.sys` ohne EQ).
+- Profil zurueck auf `output:analog-surround-71+input:analog-stereo`
+  (8ch/24 Bit, UAC2 Altsetting 6, Kanalmap FL FR RL RR FC LFE SL SR).
+  Der 2-Kanal-Umbau vom 2026-11-25 ist damit aufgehoben.
+- `gc7_chat` auf `hw:<card>,1` bleibt als eigener Voice-Sink fuer ChatMix.
+- `gc7-2ch-setup` setzt beim Login Profil, Default-Sink, Sink-Volumes auf
+  `100%` sowie ALSA `Speaker` und `Headset` auf `0 dB` (unmute).
+- `90-gc7.conf`: Profilprioritaet auf 7.1, `GC7 Game (7.1)` ohne erzwungene
+  2ch-Kanalmap, Suspend aus + Headroom 512.
+
+**Verifiziert:**
+```
+pactl get-default-sink
+  alsa_output.usb-Creative_Technology_Ltd_Sound_Blaster_GC7_...analog-surround-71
+pactl list short sinks
+  ...analog-surround-71  8ch  S24LE 48000
+amixer -c 0 sget Speaker | Headset
+  Playback 854 [100%] [0.00dB] [on]
+/proc/asound/card0/stream0 (waehrend 8ch-Testton)
+  Altset = 6, S24_3LE, 8 Kanale, 48000 Hz
+```

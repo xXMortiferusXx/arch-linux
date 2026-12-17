@@ -147,7 +147,7 @@ Der Link bleibt gleich (Asset wird überschrieben). `gh` ist installiert
 NVIDIA offene Module (`nvidia-open-dkms`), PRIME-Offload (`nvidia-offload`),
 Dynamic Boost (`nvidia-powerd`), Power-Management (`NVreg_*`,
 `nvidia-suspend/resume/hibernate`), Legion-Akku-Limit, Touchpad-Toggle,
-GC7-Audio (Clock, EQ mit MMX-330-Filter, WirePlumber, `gc7-reset`),
+GC7-Audio (Clock, 7.1-Profil/8ch, WirePlumber, Pegel-Fix, `gc7-reset`),
 Sunshine (LizardByte-Repo), kein sshd.
 
 ### lion-pc (Ryzen 5 1500X + Radeon RX 590)
@@ -266,7 +266,7 @@ eigenes Repo.
 | `legion` (Akku 60 %, iwlmvm, irqbalance, µcode) | Unit+Skript, modprobe, `amd-ucode` | ✅ |
 | `bpftune` (Netzwerk-Auto-Tuning) | `bpftune-git` (chaotic) + `bpftune.service` | ✅ |
 | `touchpad` | `touchpad-toggle` + udev | ✅ |
-| `audio-gc7` | PipeWire/WirePlumber/udev/`gc7-reset` | ✅ (2ch + `gc7_chat`-Sink, ChatMix live geprüft) |
+| `audio-gc7` | PipeWire/WirePlumber/udev/`gc7-reset` | ✅ (7.1/8ch + `gc7_chat`-Sink, Pegel 0 dB, ChatMix live geprüft) |
 | `gaming` (steam, gamescope, udev, scripts, sunshine, faugus) | Pakete, 99-gaming.rules, `game-performance`, Steam-Wrapper, LizardByte, `cap_sys_nice`, `FAUGUS` | ✅ |
 | `cachyos-tools` (zink-run, dlss-swapper) | `usr/local/bin` | ✅ |
 | `ausweis`, `zink-run` | `ausweisapp`, `zink-run`, Ports 24727 (wlan0/eno1) | ✅ |
@@ -379,8 +379,9 @@ sudo mount -o subvol=@ /dev/nbd0p2 /mnt/t   # + /dev/nbd0p1 → /mnt/t/boot
 
 ## 11. Offene Punkte
 
-1. **Hardware-Test auf nex**: NVIDIA/PRIME, Dynamic Boost, GC7 (ChatMix/EQ),
-   Legion-Akku, Touchpad, Greeter-Sync (greift erst nach dem ersten Login).
+1. **Hardware-Test auf nex**: NVIDIA/PRIME, Dynamic Boost, GC7
+   (ChatMix/7.1/Pegel), Legion-Akku, Touchpad, Greeter-Sync (greift erst nach
+   dem ersten Login).
 2. **Hardware-Test lion-pc** (AMD/RADV, DDC-CI, scx_lavd, Flatpak/Bazaar,
    Bazaar-Auto-Update, Flathub-Key-Refresh). Bedrock lief bereits: 5 Welten
    im Prefix (4 aus Backup + 1 neue), `msa`-Login sofort da.
@@ -419,7 +420,7 @@ arch-update         # interaktiver Updater (Tray + Timer laufen automatisch)
 game-performance <spiel>
 nvidia-offload <programm>      # oder prime-run
 gc7-reset                      # GC7 nach USB-Lock zurücksetzen
-systemctl --user restart gc7-2ch.service   # GC7: 2ch-Profil + Voice-Sink neu
+systemctl --user restart gc7-2ch.service   # GC7: 7.1-Profil + Voice-Sink + Pegel neu
 sudo nft list ruleset          # Firewall ansehen
 snapper -c root list           # Snapshots (nur @)
 systemctl list-timers          # Scrub/Balance/fstrim/snapper/arch-update
