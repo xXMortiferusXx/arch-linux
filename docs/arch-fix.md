@@ -1218,8 +1218,11 @@ nicht. Umgesetzt auf nex und benny; lion per Hand (sudo).
   (8ch/24 Bit, UAC2 Altsetting 6, Kanalmap FL FR RL RR FC LFE SL SR).
   Der 2-Kanal-Umbau vom 2026-11-25 ist damit aufgehoben.
 - `gc7_chat` auf `hw:<card>,1` bleibt als eigener Voice-Sink fuer ChatMix.
-- `gc7-setup` (damals `gc7-2ch-setup`) setzt beim Login Profil, Default-Sink, Sink-Volumes auf
-  `100%` sowie ALSA `Speaker` und `Headset` auf `0 dB` (unmute).
+- `gc7-setup` (damals `gc7-2ch-setup`) setzt beim Login Profil und
+  Default-Sink. Die urspruengliche Pegel-Forcierung auf 100 %/0 dB wurde
+  spaeter entfernt, weil sie den GC7-Knopf uebersteuerte (§24); der
+  Lautstaerkegewinn bleibt durch den entfernten EQ-Preamp (-9,3 dB) und das
+  korrekte 7.1-Gerät erhalten.
 - `90-gc7.conf`: Profilprioritaet auf 7.1, `GC7 Game (7.1)` ohne erzwungene
   2ch-Kanalmap, Suspend aus + Headroom 512.
 
@@ -1320,8 +1323,9 @@ das 7.1-Profil, `gc7_chat`, der Default-Sink oder der Pegel (Hardware wieder
   (historischer 2ch-Name entfernt; Symlink `default.target.wants` neu).
 - `gc7-setup` wartet auf PipeWire/GC7, zerstoert einen alten `gc7_chat`-Node
   und legt ihn mit der aktuellen Karten-ID neu an (wichtig bei neuer
-  Karten-Indexierung nach Replug), setzt 7.1-Profil + Default-Sink +
-  100 %/0 dB (`Speaker` + `Headset`).
+  Karten-Indexierung nach Replug), setzt 7.1-Profil + Default-Sink.
+  **Pegel werden nicht mehr angefasst** (GC7-Knopf/Hardware-Volume bleibt
+  gueltig, siehe §24).
 - **udev:** `99-gc7.rules` setzt bei USB-`add` zusaetzlich
   `TAG+="systemd", ENV{SYSTEMD_WANTS}+="gc7-resume-setup.service"`
   (Hotplug/Resume).
@@ -1337,7 +1341,7 @@ das 7.1-Profil, `gc7_chat`, der Default-Sink oder der Pegel (Hardware wieder
 
 **Live verifiziert:**
 - `systemctl --user restart gc7-setup.service`: `gc7_chat` wird neu erzeugt
-  (neue Sink-Instanz), 7.1/8ch Default-Sink, Volumes 100 %, Mixer 0 dB.
+  (neue Sink-Instanz), 7.1/8ch Default-Sink; Pegel unveraendert (§24).
 - `sudo gc7-resume`: Invocation-ID von `gc7-setup.service` wechselt,
   Journal `gc7-setup.service neu gestartet`.
 - `udevadm trigger --action=add` auf dem GC7-USB-Device: startet
@@ -1345,3 +1349,28 @@ das 7.1-Profil, `gc7_chat`, der Default-Sink oder der Pegel (Hardware wieder
 - Sleep-Hook direkt (`50-gc7-resume post suspend`) getestet: gleiches
   Ergebnis. Echter Suspend/Resume-Test bleibt dem naechsten Standby
   vorbehalten; Logs zeigen `gc7-resume` im Journal.
+
+---
+
+## 24. GC7: Pegel-Forcierung entfernt – GC7-Knopf bleibt gueltig (2026-12-17)
+
+**Symptom:** Nach Login/Resume/Replug stellte `gc7-setup` den Sink auf
+100 % / 0 dB und uebersteuerte damit den GC7-Hardware-Knopf (z. B. 20 %
+am Geraet) -> Lautstaerke-Schock an Headset/Lautsprechern; erst Drehen auf
+0 und wieder hoch synchronisierte Linux.
+
+**Ursache:** `gc7-setup` rief `pactl set-sink-volume ... 100%` sowie
+`amixer ... Speaker/Headset 0dB unmute` auf. PipeWire nutzt beim GC7 den
+Hardware-Volume-Control (`HW_VOLUME_CTRL`), der Aufruf schrieb also den
+Knopfwert auf Maximum.
+
+**Fix:** Alle Pegel-/Mute-Schreibzugriffe aus `gc7-setup` entfernt. Linux
+liest den echten GC7-Wert (ALSA `Speaker`/`Headset` bzw. PipeWire-Sink)
+und laesst ihn unveraendert; `gc7-setup` macht nur noch 7.1-Profil,
+`gc7_chat` und Default-Sink. Der Lautstaerkegewinn bleibt durch den
+entfernten MMX-330-Preamp (-9,3 dB) und den direkten 7.1-Pfad.
+
+**Verifiziert:** Bei laufendem GC7 (Knopf z. B. 25 % / -35,88 dB) vor/nach
+`systemctl --user restart gc7-setup.service` und `sudo gc7-resume`:
+`Pactl`-Sink-Volume und `amixer Speaker/Headset` identisch; keine
+Aenderung durch das Setup.

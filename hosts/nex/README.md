@@ -20,7 +20,7 @@ Ryzen 5 5600H, RTX 3070 Laptop, 2 TB Samsung 980 PRO als `/gaming`
 | `config/etc/pipewire/pipewire.conf.d/99-gc7-clock.conf` | PipeWire-Clock: 48/96/192 kHz, Default 48 kHz |
 | `config/etc/pipewire/pipewire.conf.d/99-gc7-eq.conf` | **entfernt** (kein MMX-330-EQ/Pegelverlust mehr) |
 | `config/etc/wireplumber/wireplumber.conf.d/90-gc7.conf` | GC7 7.1-Profil (8ch) + Voice-Sink + Mic, Suspend aus |
-| `config/usr/local/bin/gc7-setup` | Setup (Login/Resume/Hotplug): 7.1-Profil, `gc7_chat` neu anlegen, alle Pegel 100 %/0 dB |
+| `config/usr/local/bin/gc7-setup` | Setup (Login/Resume/Hotplug): 7.1-Profil, `gc7_chat` neu anlegen, Default-Sink; **Pegel bleiben unangetastet (GC7-Knopf)** |
 | `config/etc/systemd/user/gc7-setup.service` | Startet `gc7-setup` beim Login |
 | `config/usr/local/bin/gc7-resume` | Root: nach Resume/Replug auf GC7 warten, ggf. `gc7-reset --if-missing`, User-Setup neu starten |
 | `config/etc/systemd/system/gc7-resume-setup.service` | Oneshot-Service fuer `gc7-resume` (durch udev/systemd-sleep angestossen) |
@@ -49,7 +49,7 @@ Ryzen 5 5600H, RTX 3070 Laptop, 2 TB Samsung 980 PRO als `/gaming`
 - Profil: `output:analog-surround-71+input:analog-stereo` (8ch/24 Bit,
   UAC2 Altsetting 6, Kanalmap FL FR RL RR FC LFE SL SR).
 - Default-Sink: `GC7 Game (7.1)`; Voice-Sink `gc7_chat` auf `hw:<card>,1`
-  fuer ChatMix; ALSA `Speaker`/`Headset` auf 0 dB.
+  fuer ChatMix; ALSA `Speaker`/`Headset` bleiben beim GC7-Knopf-Wert.
 - Kein EQ mehr (MMX-330-Kette entfernt); Deinstallation der alten
   `mmx330-filters.txt`/`99-gc7-eq.conf` ist auf dem Live-System erledigt.
 

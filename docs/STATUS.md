@@ -147,7 +147,7 @@ Der Link bleibt gleich (Asset wird überschrieben). `gh` ist installiert
 NVIDIA offene Module (`nvidia-open-dkms`), PRIME-Offload (`nvidia-offload`),
 Dynamic Boost (`nvidia-powerd`), Power-Management (`NVreg_*`,
 `nvidia-suspend/resume/hibernate`), Legion-Akku-Limit, Touchpad-Toggle,
-GC7-Audio (Clock, 7.1-Profil/8ch, WirePlumber, Pegel-Fix, `gc7-reset`),
+GC7-Audio (Clock, 7.1-Profil/8ch, WirePlumber, Pegel-Fix, `gc7-reset`, Resume-Automatik),
 Legion AI Engine (`legion_ai_mode`-DKMS, `legion-ai-apply`/`restore`,
 `game-performance` als AI-Wrapper), Sunshine (LizardByte-Repo), kein sshd.
 `/gaming`: Samsung 980 PRO 2 TB, ext4 Label `GamingDrive` (seit 2026-12-17).
@@ -268,7 +268,7 @@ eigenes Repo.
 | `legion` (Akku 60 %, iwlmvm, irqbalance, µcode) | Unit+Skript, modprobe, `amd-ucode` | ✅ |
 | `bpftune` (Netzwerk-Auto-Tuning) | `bpftune-git` (chaotic) + `bpftune.service` | ✅ |
 | `touchpad` | `touchpad-toggle` + udev | ✅ |
-| `audio-gc7` | PipeWire/WirePlumber/udev/`gc7-reset`, `gc7-setup`, `gc7-resume` | ✅ (7.1/8ch + `gc7_chat`-Sink, Pegel 0 dB, Auto-Setup nach Resume/Replug) |
+| `audio-gc7` | PipeWire/WirePlumber/udev/`gc7-reset`, `gc7-setup`, `gc7-resume` | ✅ (7.1/8ch + `gc7_chat`-Sink, Auto-Setup nach Resume/Replug, Pegel bleiben GC7-Knopf) |
 | `legion-ai` | DKMS `legion_ai_mode` + Setup-Service, `legion-ai-apply`/`restore`, `game-performance` (nex) | ✅ (Balanced + SubMode 1/0 geschaltet; 130-W-Lasttest im Spiel offen) |
 | `gaming` (steam, gamescope, udev, scripts, sunshine, faugus) | Pakete, 99-gaming.rules, `game-performance`, Steam-Wrapper, LizardByte, `cap_sys_nice`, `FAUGUS` | ✅ |
 | `cachyos-tools` (zink-run, dlss-swapper) | `usr/local/bin` | ✅ |
@@ -429,7 +429,7 @@ sudo legion-ai-apply          # Legion-AI: Balanced + IntelligentSubMode=1 + nvi
 sudo legion-ai-restore        # IntelligentSubMode=0
 nvidia-offload <programm>      # oder prime-run
 gc7-reset                      # GC7 nach USB-Lock zurücksetzen
-systemctl --user restart gc7-setup.service   # GC7: 7.1-Profil + Voice-Sink + Pegel neu
+systemctl --user restart gc7-setup.service   # GC7: 7.1-Profil + Voice-Sink neu (Pegel unangetastet)
 sudo nft list ruleset          # Firewall ansehen
 snapper -c root list           # Snapshots (nur @)
 systemctl list-timers          # Scrub/Balance/fstrim/snapper/arch-update

@@ -1,5 +1,6 @@
 #!/bin/sh
-# GC7: 7.1-Profil (8ch Game) + Voice-Sink fuer ChatMix + Pegel 100 %/0 dB.
+# GC7: 7.1-Profil (8ch Game) + Voice-Sink fuer ChatMix.
+# Laesst die Pegel unangetastet (GC7-Knopf/Hardware-Volume bleibt gueltig).
 # Laeuft beim Login (gc7-setup.service) sowie nach Resume/Replug
 # (gc7-resume-setup.service ueber systemd-sleep/udev).
 set -u
@@ -55,14 +56,10 @@ while [ "$i" -lt 20 ]; do
   i=$((i + 1))
 done
 
-# 3) Pegel wie unter Windows: 100 % / 0 dB, Hardware-Mixer mitziehen
+# 3) Default-Sink setzen, aber KEINE Pegel anfassen:
+#    GC7-Knopf (ALSA Speaker/Headset) und gespeicherte Sink-Volumes bleiben
+#    erhalten. Ein forciertes 100 %/0 dB hat den Knopf uebersteuert und nach
+#    Resume/Login fuer Lautstaerke-Schocks gesorgt.
 if [ -n "$GAME_SINK" ]; then
-  pactl set-sink-volume "$GAME_SINK" 100% 2>/dev/null || true
-  pactl set-sink-mute "$GAME_SINK" 0 2>/dev/null || true
   pactl set-default-sink "$GAME_SINK" 2>/dev/null || true
 fi
-pactl set-sink-volume gc7_chat 100% 2>/dev/null || true
-pactl set-sink-mute gc7_chat 0 2>/dev/null || true
-
-amixer -c "$IDX" sset Speaker 0dB unmute >/dev/null 2>&1 || true
-amixer -c "$IDX" sset Headset 0dB unmute >/dev/null 2>&1 || true
