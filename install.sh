@@ -109,8 +109,6 @@ pick_disk() {
 pick_gaming() {
   local devs=() labels=() name size fstype label type fstxt
   while read -r name size fstype label type; do
-    # Ohne --format-gaming nur Geraete mit Dateisystem anbieten
-    if [ -z "$fstype" ] && [ "$FORMAT_GAMING" != 1 ]; then continue; fi
     case "$type" in
       disk|part) ;;
       *) continue ;;
@@ -132,11 +130,7 @@ pick_gaming() {
     return 0
   fi
 
-  if [ "$FORMAT_GAMING" = 1 ]; then
-    ui_title "Spiele-Platte (wird ext4 formatiert - ALLE DATEN WEG)"
-  else
-    ui_title "Spiele-Platte (optional, bleibt erhalten)"
-  fi
+  ui_title "Spiele-Platte waehlen (optional)"
   printf '   0) keine\n'
   local i
   for i in "${!devs[@]}"; do
@@ -155,6 +149,15 @@ pick_gaming() {
 [ -n "$DISK" ] || pick_disk
 if [ -z "$GAMING" ]; then
   pick_gaming
+fi
+
+# Interaktiv: Format-Frage (Default nein). Bei Ja: ext4 + Label $GAMING_LABEL.
+GAMING_FORMAT_CONFIRMED=0
+if [ -n "$GAMING" ] && [ "$FORMAT_GAMING" = 0 ] && [ "$ASSUME_YES" = 0 ]; then
+  if ask_yes_no "Spiele-Platte $GAMING auf ext4 formatieren (Label $GAMING_LABEL)? Alle Daten gehen verloren"; then
+    FORMAT_GAMING=1
+    GAMING_FORMAT_CONFIRMED=1
+  fi
 fi
 
 PROFILE="$REPO_DIR/hosts/$HOST"

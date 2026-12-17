@@ -46,10 +46,14 @@ install-arch --host lion-pc --disk /dev/nvme0n1 --gaming /dev/sda1
 install-arch --host benny --disk /dev/sda
 ```
 
-`--gaming` bindet eine vorhandene Spiele-Platte ein, ohne sie zu formatieren.
-Mit `--format-gaming` wird sie stattdessen auf **ext4** formatiert (Label ueber
-`--gaming-label`, Default `GamingDrive`; **alle Daten weg**, Rueckfrage im
-interaktiven Lauf):
+`--gaming` bindet eine bestehende Spiele-Platte ein (nur mounten). Interaktiv
+fragt der Installer nach der Auswahl, ob sie auf **ext4** mit Label
+**`GamingDrive`** formatiert werden soll (Default: nein, `[j/N]`; Formatierung
+loescht alle Daten). Danach laeuft alles wie bisher: Mount nach `/gaming`,
+fstab-Eintrag per UUID mit `nofail`, Mountpunkt gehoert dem User.
+
+Nicht-interaktiv: `--format-gaming` (Label ueber `--gaming-label`, Default
+`GamingDrive`; **alle Daten weg**):
 
 ```bash
 install-arch --host nex --disk /dev/nvme0n1 --gaming /dev/nvme1n1 --format-gaming

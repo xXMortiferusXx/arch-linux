@@ -32,6 +32,16 @@ confirm() {
   esac
 }
 
+ask_yes_no() {
+  local answer
+  printf '  %s?%s %s [j/N] ' "$C_WRN" "$C_RST" "$1"
+  read -r answer
+  case "$answer" in
+    j|J|ja|Ja|y|Y|yes) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
 require_root() {
   [ "$(id -u)" -eq 0 ] || die "Bitte als root ausfuehren (Live-ISO: root-Shell)"
 }

@@ -25,18 +25,21 @@
 Snapper snapshottet nur das Subvolume mit Config – alles separat Gemountete ist
 automatisch ausgenommen.
 
-### Vorhandene Spiele-Platte
+### Spiele-Platte (optional)
 
-`install-arch --gaming /dev/nvme1n1` (oder interaktiv, `0` = keine) mountet eine
-**bestehende** Platte nach `/gaming` – ohne Formatieren. Dann wird kein
-`@gaming`-Subvolume angelegt und der fstab-Eintrag bekommt `nofail`.
-Typischer Fall: Spiele-NVMe bleibt ext4 und wird beim Umstieg nur uebernommen.
+Interaktiv (`install-arch` ohne Argumente) listet der Picker **alle** weiteren
+Platten/Partitionen (mit Dateisystem oder `leer`). Nach der Auswahl fragt er:
 
-### Spiele-Platte formatieren (optional)
+> `Spiele-Platte /dev/... auf ext4 formatieren (Label GamingDrive)? Alle Daten gehen verloren [j/N]`
 
-Mit `--format-gaming` wird die per `--gaming` gewaehlte Platte stattdessen
-waehrend der Installation auf **ext4** formatiert (Label ueber `--gaming-label`,
-Default `GamingDrive`):
+- **j** -> Platte wird auf **ext4** mit Label **`GamingDrive`** formatiert
+  (ganze Platte: GPT + eine Partition; Partition: nur diese) und nach `/gaming`
+  gemountet. Kein `@gaming`-Subvolume, fstab `nofail`.
+- **N / Enter** -> bestehende Platte wird nur gemountet (Dateisystem muss
+  existieren; sonst Abbruch mit Hinweis).
+
+Nicht-interaktiv: `--gaming <dev>` und zusaetzlich `--format-gaming` (Label
+ueber `--gaming-label`, Default `GamingDrive`):
 
 ```bash
 install-arch --host nex --disk /dev/nvme0n1 --gaming /dev/nvme1n1 --format-gaming
@@ -44,8 +47,9 @@ install-arch --host nex --disk /dev/nvme0n1 --gaming /dev/nvme1n1 --format-gamin
 
 - Ganze Platte (`/dev/nvme1n1`): GPT + eine Partition, dann ext4.
 - Partition (`/dev/nvme1n1p1`): nur diese Partition.
-- **Alle Daten auf der Platte gehen verloren** – im interaktiven Lauf kommt eine Rueckfrage.
-- Ohne `--format-gaming` bleibt das Verhalten wie bisher (nur mounten, kein Formatieren).
+- **Alle Daten auf der Platte gehen verloren** – Rueckfrage (ausser `--yes`).
+- Ohne `--format-gaming`: Verhalten wie bisher (nur mounten, kein Formatieren);
+  Platte ohne Dateisystem wird abgelehnt.
 
 ## Ablauf (install.sh)
 

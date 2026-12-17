@@ -67,7 +67,7 @@ gaming_format() {
 
   [ -b "$dev" ] || die "Kein Blockgeraet: $dev"
 
-  if [ "$ASSUME_YES" = 0 ]; then
+  if [ "$ASSUME_YES" = 0 ] && [ "${GAMING_FORMAT_CONFIRMED:-0}" != 1 ]; then
     confirm "Spiele-Platte $dev wird FORMATIERT (ext4, Label $GAMING_LABEL) - alle Daten gehen verloren. Fortfahren?"
   fi
 

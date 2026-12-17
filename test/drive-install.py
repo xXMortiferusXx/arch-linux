@@ -16,6 +16,7 @@ steps = [
     (r"Auswahl \[", host_choice),  # Host (nur ohne --host)
     (r"Auswahl \[", "1"),        # Ziel-Datentraeger
     (r"Auswahl \[0-", "1"),      # Spiele-Platte
+    (r"formatieren\?", "j"),     # interaktiv: auf ext4 formatieren
     (r"Fortfahren\?", "j"),
     (r"New password:", "test"),  # root
     (r"Retype new password:", "test"),
