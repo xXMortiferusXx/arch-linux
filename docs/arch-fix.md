@@ -1410,7 +1410,8 @@ Jugendschutz; der Server wird im AdGuard-Dashboard als `lion-pc` gefuehrt
 **AdGuard-Server `lion-pc`:**
 - Blocklisten: AdGuard DNS-Filter, Peter Lowe's Blocklist, HaGeZi's Normal
   Blocklist, OISD Blocklist Small (4/4 aktiv; erste 3 wie FritzBox, OISD
-  zusaetzlich)
+  zusaetzlich; auch auf dem AdGuard-Server `FritzBox` wurde OISD Small
+  ergaenzt -> dort ebenfalls 4/4)
 - Sicherheit: aktiv; Bösartige/Phishing/Betrug, neu registrierte Domains,
   Typosquatting, IDN-Homograph alle an
 - Kindersicherung: aktiv; Erwachsenen-Websites blockiert, Sichere Suche an,
