@@ -1437,7 +1437,7 @@ Server `FritzBox` gebunden, daher nutzt `lion-pc` **IPv6-only**:
   `betway.com` -> `0.0.0.0` (Filter aktiv).
 
 **Repo (`hosts/lion-pc/config/etc/systemd/resolved.conf.d/50-lion.conf`):**
-`DNS=2a10:50c0::ded:ff#lnx-eef4365c-lion-pc.d.adguard-dns.com`,
+`DNS=2a10:50c0::ded:ff#lnx-eef4365c-lion--pc.d.adguard-dns.com`,
 `DNSOverTLS=yes`, `Domains=~.`, sonst `MulticastDNS=resolve`, `LLMNR=no`,
 `DNSSEC=no`.
 
@@ -1469,3 +1469,31 @@ daher die kompilierte `/etc/dconf/db/local`.
 Warnung weg). Installer: `dconf update` aus `extras_flatpak` nach
 `extras_services` verschoben, sodass es unabhaengig von FLATPAK laeuft,
 sobald `etc/dconf/db/local.d` existiert.
+
+---
+
+## 28. WLAN-Check nex + Reflector-Bootlauf (2026-12-17)
+
+**WLAN (`iwlwifi` Intel AX210, Firmware 89.a67023b2.0):**
+- Power-Management aus: `iwlwifi power_save=N`, `iwlmvm power_scheme=1`,
+  NetworkManager `wifi.powersave=2`; Bluetooth nicht verbunden/aus.
+- Link: 6 GHz, 160 MHz HE, Signal -48 bis -51 dBm, Bitrate >1,4 Gbit/s;
+  `tx failed=0`, `beacon loss=0`, `rx drop misc` nur ~160 von >336k Paketen,
+  TX-Retries ~2-3 %.
+- Ping-Tests: 60 Pakete 0 % Loss, Gateway avg 2,7 ms / max 5,2 ms; 25 Pakete
+  über 24 s 0 % Loss, avg 2,8 ms / max 4,2 ms; Internet avg ~18 ms.
+- Aktueller Boot: keine spontanen Disconnects; in früheren Boots nur
+  `sleeping`/`unmanaged` (Suspend/Shutdown), keine iwlwifi-Fehler im Kernel.
+- Bewertung: technisch stabil; falls subjektiv weiter auffällig, als naechstes
+  Band testen (5 GHz/2.4 GHz statt 6 GHz/160 MHz) oder AP-Kanal prüfen.
+
+**Reflector / Pacman-Mirrors:**
+- Nach Neuinstallation war `/etc/pacman.d/mirrorlist` noch die unsortierte
+  Standardliste (425 Server, Stand 2026-06-10). Der Boot-Lauf des Timers
+  unterblieb, weil der Basis-Timer `RandomizedDelaySec=12h` hat und die
+  Verzögerung auch auf `OnBootSec=3min` wirkte.
+- `reflector.service` manuell ausgefuehrt: 30 Mirrors nach Rate sortiert
+  (Top: `frankfurt.mirror.pkgbuild.com`, `mirrors.xtom.de`, ...), Stand
+  2026-12-17 15:11.
+- Drop-in `reflector.timer.d/50-boot.conf` um `RandomizedDelaySec=0`
+  ergaenzt; damit laeuft der Boot-Lauf beim naechsten Start nach 3 Minuten.
