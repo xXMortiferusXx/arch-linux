@@ -1497,3 +1497,55 @@ sobald `etc/dconf/db/local.d` existiert.
   2026-12-17 15:11.
 - Drop-in `reflector.timer.d/50-boot.conf` um `RandomizedDelaySec=0`
   ergaenzt; damit laeuft der Boot-Lauf beim naechsten Start nach 3 Minuten.
+
+---
+
+## 29. Standby/Resume-Black screen nex: S3 `deep` -> `s2idle` (2026-12-19)
+
+**Symptom:** Zwei Standby-Zyklen auf `nex` blieben beim Aufwachen schwarz
+haengen, nur Reset half. Journal endet jeweils direkt nach
+`PM: suspend entry (deep)` (keine `Freezing`-/`ACPI`-/`PM: suspend exit`-
+Zeilen, kein Resume erreicht):
+
+- 2026-12-18 06:22:13 (Boot `-3`, umbriel `lock-and-suspend` nach Idle/screen-off)
+- 2026-12-19 05:39:14 (Boot `-1`, dito)
+
+**Geprueft / ausgeschlossen:**
+- GPU: NVIDIA RTX 3070 Mobile (`GA104M`, `01:00.0`) ist die einzige aktive
+  GPU und treibt `eDP-1`; AMD-iGPU ist nicht im PCI (dGPU-only). Treiber
+  `nvidia-open-dkms 620.85.02`, Kernel `7.3.9-arch1-1`, `nvidia_drm.modeset=Y`,
+  `fbdev=Y`; `/sys/power/mem_sleep` = `s2idle [deep]`.
+- NVIDIA-Suspend-Konfiguration ist vollstaendig: `nvidia-suspend/resume/
+  hibernate.service` enabled, `NVreg_PreserveVideoMemoryAllocations=1`,
+  `NVreg_TemporaryFilePath=/var/tmp`, `NVreg_DynamicPowerManagement=0x02`,
+  `/etc/modprobe.d/nvidia.conf` sauber. `nvidia-resume`/`systemd-sleep`-
+  Hook laufen bei Erfolgen wie erwartet; im selben Boot gab es 11 saubere
+  Suspend/Resume-Zyklen auf demselben Kernel/Treiber.
+- Keine `NVRM`-/Xid-/OOM-/ACPI-/Kernel-Warnungen in den Journaleintraegen,
+  `/sys/fs/pstore` leer, kein Anhalt fuer thermische/Netzwerk-Ursache;
+  `scx_bpfland`/CPU-Hotplug laeuft bei allen erfolgreichen Zyklen normal.
+- Bekannte Treiber-/Wayland-Auffaelligkeiten auf 620.85.02: `umbriel`
+  loggt bei jedem erfolgreichen Resume `connector eDP-1: Failed to disable
+  CRTC 200` (wlroots `DRM FD paused/resumed` durch `chvt 63` in
+  `nvidia-sleep.sh`, siehe NVIDIA/open-gpu-kernel-modules #1378); bislang
+  nur Kompositor-Handoff, nicht der harte Kernel-Hang. Deep-S3-Haenger mit
+  identischem Journal-Ende (`PM: suspend entry (deep)`) sind fuer
+  NVIDIA-open/620 + dGPU-only bei #1361/#1470 dokumentiert.
+
+**Fix (minimal, Grafikstack unangetastet):** Deep-S3 vermeiden und auf
+`s2idle` umstellen:
+- `hosts/nex/kernel-cmdline`: `mem_sleep_default=s2idle` ergaenzt
+- live `/etc/default/grub` (`GRUB_CMDLINE_LINUX`) analog ergaenzt,
+  `grub-mkconfig -o /boot/grub/grub.cfg` neu erzeugt
+- fuer den laufenden Boot zusaetzlich `echo s2idle > /sys/power/mem_sleep`
+
+Damit umgeht der Suspend-Pfad den S3-Deep-Device-/GPU-D3hot-Resume-Pfad,
+der bei NVIDIA-open 620 intermittierend haengen bleibt; `nvidia-suspend/
+resume/hibernate`, `PreserveVideoMemoryAllocations` und `chvt`-Mechanismus
+bleiben unveraendert. Trade-off: etwas hoeherer Standby-Verbrauch als S3
+deep. `s2idle` ist in `/sys/power/mem_sleep` verfuegbar; ob der naechste
+echte Standby-Zyklus sauber durchlaeuft, ist live noch zu bestaetigen.
+Falls spaeter ein schwarzer Bildschirm bei *lebendem* System auftritt
+(SSH/Logs laufen weiter), waere der naechste gezielte Schritt nur das
+Entfernen des `chvt 63`-VT-Wechsels aus den NVIDIA-Sleep-Units (#1378),
+nicht an der Grafik-/Modulkonfiguration.
