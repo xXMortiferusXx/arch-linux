@@ -4,7 +4,8 @@ XCURSOR_THEME=Bibata-Modern-Ice
 XCURSOR_SIZE=24
 QT_QPA_PLATFORMTHEME=qt6ct
 TRACKER_USE_RUNNER=0
-TZ=Europe/Berlin
+# Kein TZ setzen: Systemzeitzone kommt aus /etc/localtime (Europe/Berlin).
+# TZ=Europe/Berlin fuehrt in Proton/Wine-Spielen zu UTC-Anzeige.
 # Electron/Chromium nativ auf Wayland (Pendant zu NIXOS_OZONE_WL)
 ELECTRON_OZONE_PLATFORM_HINT=auto
 EDITOR=nvim

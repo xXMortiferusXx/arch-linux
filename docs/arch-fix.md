@@ -1549,3 +1549,39 @@ Falls spaeter ein schwarzer Bildschirm bei *lebendem* System auftritt
 (SSH/Logs laufen weiter), waere der naechste gezielte Schritt nur das
 Entfernen des `chvt 63`-VT-Wechsels aus den NVIDIA-Sleep-Units (#1378),
 nicht an der Grafik-/Modulkonfiguration.
+
+---
+
+## 30. Falsche Uhrzeit in Proton-Spielen (PoE2 22:14 statt 23:14, 2026-12-19)
+
+**Symptom:** PoE2 zeigte im Spiel bzw. in `Client.txt` 22:14 statt 23:14
+(UTC statt Europe/Berlin). Systemzeit (`timedatectl` = Europe/Berlin/CET)
+und Steam-Logs waren korrekt; nur Spiele unter Proton/Wine liefen 1 Stunde
+hinterher.
+
+**Ursache:** Globales `TZ=Europe/Berlin` in `/etc/environment` (aus den
+NixOS-Host-Dateien uebernommen). Proton/Wine/Spiele kommen mit dem
+IANA-Namen in dieser Umgebung nicht zuverlaessig klar und fallen auf UTC
+zurueck (bekanntes Proton-/Wine-Thema u. a. PoE-Forum „In-game clock
+displaying UTC“, NixOS/nixpkgs #338266). Auf NixOS war dafuer der Wrapper
+`/usr/local/bin/steam` (`unset TZ`) gedacht; auf Arch existiert er zwar,
+wird aber von Desktop-/Autostart-Dateien mit absolutem `Exec=/usr/bin/steam`
+umgangen. `/etc/localtime` zeigt bereits auf `Europe/Berlin`; ein
+zusaetzliches `TZ` ist redundant.
+
+**Fix (systemweit, keine Pro-Spiel-Optionen):**
+- `TZ=Europe/Berlin` aus `/etc/environment` entfernt (live + `hosts/nex`,
+  `hosts/lion-pc`, `hosts/benny`); Systemzeitzone kommt aus
+  `/etc/localtime` (`Europe/Berlin`).
+- Die zuvor testweise gesetzte PoE2-Launch-Option
+  `TZ=CET-1CEST,M3.5.0,M10.5.0/3` wieder aus `localconfig.vdf` entfernt.
+- Der Steam-Wrapper `unset TZ` bleibt als Sicherheitsnetz, ist mit
+  entferntem globalem `TZ` aber nicht mehr noetig.
+
+**Wichtig:** Die laufende Sitzung (systemd-User-Manager, Umbriel, Shell)
+hat `TZ` noch im Speicher; erst nach einmal Abmelden/Neustart starten alle
+Prozesse ohne `TZ`. Danach gilt die richtige Zeit automatisch fuer Steam/
+Proton, Wine, Heroic, Lutris, Faugus und alle anderen Anwendungen.
+`/etc/environment` ohne `TZ` und Systemzeitzone Europe/Berlin verifiziert;
+Wine-Test mit unset TZ liefert lokale Zeit. Echter Spieltest nach Neustart
+noch offen.
