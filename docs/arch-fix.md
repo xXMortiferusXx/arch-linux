@@ -1620,3 +1620,38 @@ echtes S0ix/Hardware-Standby – kein Ersatz fuer S3.
 `/sys/power/mem_sleep` = `s2idle [deep]`, `grub.cfg` mit
 `mem_sleep_default=deep`, Umbriel-Log ohne `screen-off`-Registrierung.
 Naechster realer Standby-Zyklus bleibt zu beobachten.
+
+---
+
+## 32. Login-Schleife nach Update: `umbriel` gegen altes `libdisplay-info.so.3` gelinkt (2026-12-20)
+
+**Symptom:** Nach `pacman -Syu`/Reboot am 2026-12-20 17:10 kam der
+Noctalia-Greeter, Passwort wurde akzeptiert, Session startete und landete
+sofort wieder im Greeter (Login-Schleife).
+
+**Ursache:** Das Update hob `libdisplay-info` `0.3.0-1` -> `0.4.0-1`
+(SONAME `libdisplay-info.so.3` -> `.so.4`) und `lib32-libdisplay-info`
+analog an; `wlroots0.20 0.20.3-2` wurde dagegen neu gebaut, das
+Chaotic-Paket `umbriel-git 1:1.1.0.r2022.c584df8-1` aber noch gegen
+`.so.3`. Beim Session-Start:
+
+```
+/usr/bin/umbriel: error while loading shared libraries:
+libdisplay-info.so.3: cannot open shared object file: No such file or directory
+```
+
+`umbriel.service` beendete sich mit Status 127, systemd stoppte die
+Session, greetd zeigte wieder den Greeter (mehrfach im Journal).
+
+**Fix:** `umbriel-git` aus dem AUR-PKGBUILD (`/tmp/umbriel-build`, Quelle
+gleicher Commit `c584df8` = r2022) mit den aktuellen Bibliotheken neu
+gebaut (`makepkg -s`, Build-Deps `meson ninja nlohmann-json pkgconf
+wayland-protocols` nachinstalliert) und per `pacman -U` installiert.
+Danach: `readelf`/`ldd` nur noch `libdisplay-info.so.4`, `umbriel --version`
+= `1.1.0 (v1.1.0-49-gc584df834650)`, keine weiteren Binaries mit
+`.so.3`-Referenz, `umbriel-git` reinstalliert (Version bleibt
+`1:1.1.0.r2022.c584df8-1`). Greeter läuft wieder; Login moeglich.
+
+**Hinweis:** Sobald Chaotic/Upstream `umbriel-git` neu baut oder eine neue
+Revision liefert, normal aktualisieren. Bei erneutem SONAME-Sprung
+(`libdisplay-info`) darauf achten, dass `umbriel-git` nachgezogen ist.
