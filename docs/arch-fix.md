@@ -1656,6 +1656,8 @@ Danach: `readelf`/`ldd` nur noch `libdisplay-info.so.4`, `umbriel --version`
 Revision liefert, normal aktualisieren. Bei erneutem SONAME-Sprung
 (`libdisplay-info`) darauf achten, dass `umbriel-git` nachgezogen ist.
 
+**Auch lion-pc (2026-12-20):** Das Update dort auf r2022/libdisplay-info 0.4.0 hatte denselben Bruch (`libdisplay-info.so.3` fehlte in `umbriel`, Login-Schleife nach Reboot drohte). Auf `nex` neu gebautes `umbriel-git 1:1.1.0.r2022.c584df8-1` (gegen `.so.4`) nach `/home/lion/` kopiert und per `fix-umbriel.sh` installiert; zusaetzlich `rebuild-detector 4.4.5-1` installiert. `ldd /usr/bin/umbriel` -> `libdisplay-info.so.4`, `umbriel --version` = `1.1.0 (v1.1.0-49-gc584df834650)`.
+
 **Vorbeugung (2026-12-20):** `rebuild-detector 4.4.5-1` (offizielles Repo
 `extra`, inkl. `checkrebuild` und libalpm-Hook `rebuild-detector.hook`)
 installiert. Der Hook laeuft nach jedem `pacman`-Upgrade und meldet
