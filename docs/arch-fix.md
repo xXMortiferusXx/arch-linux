@@ -1550,6 +1550,10 @@ Falls spaeter ein schwarzer Bildschirm bei *lebendem* System auftritt
 Entfernen des `chvt 63`-VT-Wechsels aus den NVIDIA-Sleep-Units (#1378),
 nicht an der Grafik-/Modulkonfiguration.
 
+**Nachtrag 2026-12-20:** `s2idle` hebt auf diesem Legion nicht die Hardware
+ab (Tastatur/Power-LED blieben dauerhaft an, kein echtes Standby); siehe
+§31 – wieder auf `deep` (S3) umgestellt.
+
 ---
 
 ## 30. Falsche Uhrzeit in Proton-Spielen (PoE2 22:14 statt 23:14, 2026-12-19)
@@ -1585,3 +1589,34 @@ Proton, Wine, Heroic, Lutris, Faugus und alle anderen Anwendungen.
 `/etc/environment` ohne `TZ` und Systemzeitzone Europe/Berlin verifiziert;
 Wine-Test mit unset TZ liefert lokale Zeit. Echter Spieltest nach Neustart
 noch offen.
+
+---
+
+## 31. Standby-Korrektur nex: zurueck auf `deep` + kein `screen-off` vor Suspend (2026-12-20)
+
+**Befund:** `s2idle` lief technisch sauber (2 Suspend/Resume-Zyklen,
+`success=2`, `fail=0`, 00:11→01:21 und 03:05→13:08, kein Freeze), aber
+Tastaturbeleuchtung und Power-LED blieben dauerhaft an, die Power-LED
+blinkte nicht. Auf diesem Legion ist `s2idle` nur Software-Suspend ohne
+echtes S0ix/Hardware-Standby – kein Ersatz fuer S3.
+
+**Korrektur:**
+- `mem_sleep_default=deep` statt `s2idle` in `hosts/nex/kernel-cmdline`,
+  live `/etc/default/grub` und per `grub-mkconfig` in `/boot/grub/grub.cfg`;
+  live zusaetzlich `echo deep > /sys/power/mem_sleep` (`s2idle [deep]`).
+- Gegen die frueheren Deep-S3-Haenger: Beide Fehlfaelle passierten nach
+  Noctalia-Idle `screen-off` (DPMS off) vor `lock-and-suspend`. Fuer
+  NVIDIA-open 620.85.02 sind S3-Haenger mit zuvor abgeschaltetem Display
+  dokumentiert (open-gpu-kernel-modules #1637/#1361/#1568; Workaround
+  „screen-off vor Suspend vermeiden“ dort 6/6 sauber). Daher
+  `idle.behavior.screen-off.enabled=false` in `hosts/nex/home/.local/state/
+  noctalia/settings.toml`; live per `noctalia msg config-set ... false` +
+  `config-reload`. Umbriel registriert jetzt nur noch `lock` (600 s) und
+  `lock-and-suspend` (900 s); das Display bleibt bis zum S3-Eintritt an,
+  S3 schaltet Panel/Tastatur/Power-LED hardwaremaessig ab.
+
+**Trade-off:** Der gesperrte Bildschirm bleibt bis zum Suspend sichtbar
+(4 min laenger als vorher), dafuer echtes Deep-Standby. Verifiziert:
+`/sys/power/mem_sleep` = `s2idle [deep]`, `grub.cfg` mit
+`mem_sleep_default=deep`, Umbriel-Log ohne `screen-off`-Registrierung.
+Naechster realer Standby-Zyklus bleibt zu beobachten.

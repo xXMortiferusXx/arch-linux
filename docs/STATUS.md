@@ -146,8 +146,9 @@ Der Link bleibt gleich (Asset wird überschrieben). `gh` ist installiert
 ### nex (Legion 5, Ryzen 5 5600H + RTX 3070 Mobile)
 NVIDIA offene Module (`nvidia-open-dkms`), PRIME-Offload (`nvidia-offload`),
 Dynamic Boost (`nvidia-powerd`), Power-Management (`NVreg_*`,
-`nvidia-suspend/resume/hibernate`), Suspend `s2idle` (`mem_sleep_default=s2idle`,
-statt `deep`), Legion-Akku-Limit, Touchpad-Toggle,
+`nvidia-suspend/resume/hibernate`), Suspend `deep` (S3,
+`mem_sleep_default=deep`; Noctalia-Idle `screen-off` aus, damit S3 mit
+aktivem Display statt nach DPMS-off eintritt), Legion-Akku-Limit, Touchpad-Toggle,
 GC7-Audio (Clock, 7.1-Profil/8ch, WirePlumber, Pegel-Fix, `gc7-reset`, Resume-Automatik),
 Legion AI Engine (`legion_ai_mode`-DKMS, `legion-ai-apply`/`restore`,
 `game-performance` als AI-Wrapper), Sunshine (LizardByte-Repo), kein sshd.
