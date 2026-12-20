@@ -1655,3 +1655,12 @@ Danach: `readelf`/`ldd` nur noch `libdisplay-info.so.4`, `umbriel --version`
 **Hinweis:** Sobald Chaotic/Upstream `umbriel-git` neu baut oder eine neue
 Revision liefert, normal aktualisieren. Bei erneutem SONAME-Sprung
 (`libdisplay-info`) darauf achten, dass `umbriel-git` nachgezogen ist.
+
+**Vorbeugung (2026-12-20):** `rebuild-detector 4.4.5-1` (offizielles Repo
+`extra`, inkl. `checkrebuild` und libalpm-Hook `rebuild-detector.hook`)
+installiert. Der Hook laeuft nach jedem `pacman`-Upgrade und meldet
+Fremd-/AUR-Pakete, die gegen aktualisierte Bibliotheken neu gebaut werden
+muessen; aktueller Testlauf `checkrebuild` = leer. Falls `umbriel-git`
+dort auftaucht: `paru -S --rebuild umbriel-git` vor dem naechsten
+Reboot. Soname-Spruenge sind selten; normale ABI-kompatible Updates
+brechen `umbriel` nicht.
