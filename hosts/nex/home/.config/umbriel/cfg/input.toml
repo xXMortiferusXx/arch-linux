@@ -1,4 +1,10 @@
 # Input – Übersetzung aus cfg/input.kdl
+[input]
+# Erlaubt X11/XWayland-Apps (z. B. Sidekick im XWayland-Modus) synthetische
+# Eingaben ohne Umbriel-Bestätigungsdialog. Sicherheitsrelevant: jede X11-App
+# kann damit Maus/Tastatur steuern.
+x11_input_allow = true
+
 [input.keyboard]
 layout = "de"
 repeat_rate = 25

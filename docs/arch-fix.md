@@ -1666,3 +1666,59 @@ muessen; aktueller Testlauf `checkrebuild` = leer. Falls `umbriel-git`
 dort auftaucht: `paru -S --rebuild umbriel-git` vor dem naechsten
 Reboot. Soname-Spruenge sind selten; normale ABI-kompatible Updates
 brechen `umbriel` nicht.
+
+---
+
+## 33. Sidekick unter XWayland: Umbriel verweigert X11-Desktop-Eingabe + Workspace-Keybind-Migration (2026-12-22)
+
+**Symptom:** Sidekick (`Sidekick-linux-x64.AppImage`, v2026.12.8, XWayland-Client)
+erkannte `Strg+D`, fokussierte PoE2 korrekt, kopierte aber nichts:
+`[Clipboard] Nothing was copied after 543 ms`. Im Journal:
+
+```
+[xwayland ei] Unhandled event EI_EVENT_SYNC (91)
+umbriel[1428]: [server] input permission requested id=1 app='Sidekick'
+umbriel[1428]: [server] input permission denied id=1 app='Sidekick'
+```
+
+**Ursache:** Sidekick sendet simuliertes `Ctrl+C` per XTest/Xwayland-EI an
+Umbriels native EIS-Schnittstelle. Umbriel verlangt dafuer eine Freigabe
+(„Allow desktop control?“); ohne Bestaetigung wird sie nach ~25 s abgelehnt.
+Der Prompt war im laufenden Betrieb nicht sichtbar/bestaetigbar.
+
+**Fix (nex, live + Repo):** In `cfg/input.toml`:
+
+```toml
+[input]
+x11_input_allow = true
+```
+
+Damit duerfen X11/XWayland-Apps synthetische Eingaben ohne Prompt senden.
+**Sicherheits-Trade-off:** Jede X11-App desselben Users kann damit Maus und
+Tastatur steuern; Umbriel kann nicht auf einzelne Apps einschraenken (Namen
+sind selbst gemeldet). Deshalb nur auf `nex` gesetzt; `lion-pc`/`benny`
+behalten den Default `false`. Verifiziert: `umbriel config validate` = ok,
+`umbriel config get input.x11_input_allow` = `true`, Log
+`config reloaded (sections: input)`.
+
+**Live-Test Sidekick:** Damit der Hook unter nativem Wayland-PoE2 zuverlaessig
+greift und die Wayland-Zwischenablage gelesen wird, Sidekick mit
+`SIDEKICK_LINUX_INPUT=libinput XDG_CURRENT_DESKTOP=KDE` starten
+(`HookSet=libinput`, `Clipboard=wl-clipboard`); ohne die Variablen nutzt er
+`XRecord`/`xsel`. Test nach dem Fix noch offen.
+
+**Zusaetzlich beim Config-Abgleich (Upstream `6290de3d`, 165 Commits seit
+`7964e21`) gefunden:** `workspace-switch 1` u. a. bedeuten inzwischen einen
+*Workspace-Namen*; unsere statischen Workspaces (`workspaces = 4`) sind
+unbenannte Positionen (`"named": false`), daher liefen alle numerischen
+Workspace-Bindings ins Leere. In `cfg/keybinds.toml` auf allen Hosts (plus
+live auf nex) umgestellt:
+
+- `workspace-switch 1..9` -> `workspace-switch --index 1..9`
+- `window-move-to-workspace 1..9` -> `... --index 1..9`
+- `window-move-to-workspace-silent 1..9` -> `... --index 1..9`
+
+Alle drei Host-Configs `config: ok`, live per `umbriel msg config-reload`
+geladen. `umbriel.md` auf Stand `2026-12-22` fortgeschrieben und
+`noctalia.toml` (nex) mit dem Live-Template abgeglichen. Offener Punkt:
+NixOS-Configs ebenfalls auf `--index` umstellen.
