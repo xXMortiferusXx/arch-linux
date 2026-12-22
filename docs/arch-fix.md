@@ -1705,7 +1705,22 @@ behalten den Default `false`. Verifiziert: `umbriel config validate` = ok,
 greift und die Wayland-Zwischenablage gelesen wird, Sidekick mit
 `SIDEKICK_LINUX_INPUT=libinput XDG_CURRENT_DESKTOP=KDE` starten
 (`HookSet=libinput`, `Clipboard=wl-clipboard`); ohne die Variablen nutzt er
-`XRecord`/`xsel`. Test nach dem Fix noch offen.
+`XRecord`/`xsel`. **xsel ist Pflicht:** Im XWayland-Modus (bzw. ohne
+KDE-Spoof) waehlt Sidekick `Clipboard=xsel` und verlangt das Binary; es fehlte
+auf `nex` und wurde am 2026-12-22 nachinstalliert (`extra/xsel 1.2.1-2`,
+in `shared/packages.list` ergaenzt).
+
+**Teststand 2026-12-22 Abend:** XWayland-PoE2 ist wieder aktiv; physisches
+`Strg+C` funktioniert unter nativem Wayland einwandfrei (Item-Text kommt per
+`wl-paste` an, laesst sich in Sidekick einfuegen und suchen). Sidekicks
+simuliertes `Ctrl+C` ueber sein uinput-Virtual-Keyboard (`SIDEKICK_LINUX_INPUT=libinput`)
+kommt bei nativem Wayland-PoE2 aber nicht an (`Nothing was copied after ~536 ms`),
+waehrend Hotkey und `wl-clipboard` laufen. Kein passender Upstream-Issue bei
+Sidekick fuer Nicht-KDE/wlroots gefunden; Sidekicks Wayland-Pfad ist KDE-zentrisch
+(#1376). XWayland-VRR: Umbriel meldet `Adaptive sync: enabled` und
+`direct scanout active`, liefert aber beim Bewegen matschige Schrift; natives
+Wayland ist scharf. Offen, ob Sidekick im XWayland-Modus mit `xsel` jetzt
+automatisch kopiert (Sidekick nach xsel-Installation neu starten).
 
 **Zusaetzlich beim Config-Abgleich (Upstream `6290de3d`, 165 Commits seit
 `7964e21`) gefunden:** `workspace-switch 1` u. a. bedeuten inzwischen einen
