@@ -154,11 +154,12 @@ Legion AI Engine (`legion_ai_mode`-DKMS, `legion-ai-apply`/`restore`,
 `game-performance` als AI-Wrapper), Sunshine (LizardByte-Repo), kein sshd.
 `/gaming`: Samsung 980 PRO 2 TB, ext4 Label `GamingDrive` (seit 2026-12-17).
 
-### lion-pc (Ryzen 5 1500X + Radeon RX 590)
+### lion-pc (Ryzen 7 5700X + Radeon RX 590)
 AMD/RADV (`mesa`, `vulkan-radeon`, `lib32-*`), radeonsi-Env, `scx_lavd`
 (Gaming-Modus), ddcutil/DDC-CI statt brightnessctl, `game-performance` mit
-Monitor-Helligkeit, fester AdGuard-DNS (Server `lion-pc`, IPv6/DoT,
-Jugendschutz), Flatpak+Bazaar+Flathub, sshd (nur aus LAN), kein Sunshine.
+Monitor-Helligkeit, fester Control-D-DNS (Endpoint `Lion`, Profil `Kids Profile`,
+DoT, Jugendschutz; Live-Apply ausstehend), Flatpak+Bazaar+Flathub, sshd
+(nur aus LAN), kein Sunshine.
 
 **Home-Backup vor der Neuinstallation (2026-11-24):**
 `nex:/home/mortiferus/backups/lion-pc/2026-11-24/` – 1,1 GB Benutzerdaten
@@ -284,7 +285,7 @@ eigenes Repo.
 | `flatpak` (benny/lion) | Flatpak + Bazaar + Flathub, Auto-Update + Key-Refresh | ✅ lion |
 | `btrfs`-Modul (Scrub/Balance) | Timer | ✅ |
 | `fstrim`, `chrony`, `resolved`, `iwd`, `wireless-regdb`, `avahi`, `fwupd`, `smartd`, `colord`, `irqbalance`, `upower`, `udisks2`, `bluetooth`, `logrotate`, `acpid` | systemd-Units/Pakete | ✅ |
-| `adguard-dns` (lion-pc) | AdGuard DNS Server `lion-pc` (Jugendschutz), `50-lion.conf` IPv6/DoT | ✅ (live getestet: IPv6/DoT, SafeSearch, Adult/Dating/Glücksspiel-Block) |
+| `dns` (lion-pc) | Control D `Kids Profile` (Endpoint `Lion`), `50-lion.conf` DoT mit Bootstrap-IPv4/IPv6 | 🟡 Repo umgestellt, Live-Apply auf lion-pc ausstehend (PC war aus); Endpoint/Filter getestet |
 | `firewall` | `nftables.conf` pro Host | ✅ (IPv4/IPv6, DHCP/mDNS/ICMP, SSH nur LAN bei lion, Sunshine bei nex, eingehend `app.slice` für UPnP-Spiele beim User-Manager-Start) |
 
 ## 8. Bewusste Entscheidungen / Abweichungen

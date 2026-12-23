@@ -1403,6 +1403,8 @@ Default `analog-surround-71`, Sink- und Speaker-dB identisch
 
 ## 26. AdGuard DNS `lion-pc`: Jugendschutz ueber IPv6/DoT (2026-12-17, vorbereitet)
 
+> **Abgeloest 2026-12-23 durch Control D `Kids Profile`, siehe §34.**
+
 **Ziel:** `lion-pc` (10-jaehriger Nutzer) bekommt festen AdGuard-DNS mit
 Jugendschutz; der Server wird im AdGuard-Dashboard als `lion-pc` gefuehrt
 (Server-ID `eef4365c`).
@@ -1737,3 +1739,56 @@ Alle drei Host-Configs `config: ok`, live per `umbriel msg config-reload`
 geladen. `umbriel.md` auf Stand `2026-12-22` fortgeschrieben und
 `noctalia.toml` (nex) mit dem Live-Template abgeglichen. Offener Punkt:
 NixOS-Configs ebenfalls auf `--index` umstellen.
+
+---
+
+## 34. lion-pc DNS: Umstellung von AdGuard DNS auf Control D `Kids Profile` (2026-12-23)
+
+**Anlass:** AdGuard DNS fiel mehrfach stundenlang aus (FRITZ!Box-Log:
+19.12. 15:16–17:27, 21.12. 18:58–22.12. 04:19, 23.12. 01:14–04:43; jeweils
+ohne WAN-Drop; lion-pc mit direktem IPv6-DoT gleichzeitig betroffen).
+AdGuard-Statusseite meldete nichts; zusaetzlich ist die DoT-Implementierung
+der FRITZ!Box bekannt instabil. Für lion-pc (Jugendschutz) daher Umstieg auf
+Control D `Some Control` (30-Tage-Test ohne Karte, danach monatlich 3 $,
+keine Jahresbindung) mit Profil `Kids Profile` und Endpoint `Lion`.
+
+**Repo-Config (`hosts/lion-pc/config/etc/systemd/resolved.conf.d/50-lion.conf`):**
+```ini
+[Resolve]
+DNS=76.76.2.22#1jtd7c1drx4.dns.controld.com 2606:1a40::22#1jtd7c1drx4.dns.controld.com
+DNSOverTLS=yes
+Domains=~.
+MulticastDNS=resolve
+LLMNR=no
+DNSSEC=no
+```
+Die Bootstrap-IPs `76.76.2.22` / `2606:1a40::22` gehoeren zu
+`dns.controld.com`; DoT-Hostname ist `<Resolver-ID>.dns.controld.com`.
+**Achtung:** Die Resolver-ID beginnt mit der Ziffer `1` (nicht Kleinbuchstabe
+`l`); falsche Lesart ergab `REFUSED` bei allen Anfragen.
+
+**Endpoint-Test 2026-12-23 (DoH + DoT, korrekte ID):**
+- Erlaubt: `example.com`, Discord (`discord.com`, `discord.gg`,
+  `discordapp.com`, `discord.media`), WhatsApp, Roblox, Spotify, Netflix,
+  YouTube (via `restrict.youtube.com`), Google (via
+  `forcesafesearch.google.com`), Steam inkl. Store/API/CDN
+  (`cdn.steamstatic.com`, `steamcdn-a.akamaihd.net`,
+  `cache1-fra1.steamcontent.com`).
+- Blockiert (`0.0.0.0`): Adult (`pornhub.com`, `xvideos.com`), Gambling
+  (`betway.com`), Social (`reddit.com`, `instagram.com`, `tiktok.com`,
+  `telegram.org`, `twitch.tv`, `facebook.com`, `twitter.com`, `x.com`).
+- Discord/WhatsApp bleiben trotz Social-Filter erreichbar; einzelne Dienste
+  koennen bei Bedarf per Service-Bypass freigegeben werden.
+- `Authorize by Secure DNS` fuer den Endpoint aktiviert (IP-Lernen); DoT/DoH
+  brauchen keine manuelle IP-Freigabe. `Require Authorized IPs` aus lassen.
+
+**Status:** Nur Repo-Config angepasst; **Live-Apply auf lion-pc ausstehend**
+(PC war beim Umbau aus). Wenn lion-pc wieder an ist:
+```bash
+sudo arch-apply
+sudo systemctl restart systemd-resolved
+resolvectl status
+```
+Danach Testqueries (SafeSearch/Restricted YouTube, Discord, Steam-Download,
+Adult blockiert) und NetworkManager `ignore-auto-dns` pruefen (war bereits
+gesetzt). FRITZ!Box laeuft weiterhin mit der alten AdGuard-Konfiguration.
