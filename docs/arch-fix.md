@@ -1782,13 +1782,13 @@ Die Bootstrap-IPs `76.76.2.22` / `2606:1a40::22` gehoeren zu
 - `Authorize by Secure DNS` fuer den Endpoint aktiviert (IP-Lernen); DoT/DoH
   brauchen keine manuelle IP-Freigabe. `Require Authorized IPs` aus lassen.
 
-**Status:** Nur Repo-Config angepasst; **Live-Apply auf lion-pc ausstehend**
-(PC war beim Umbau aus). Wenn lion-pc wieder an ist:
-```bash
-sudo arch-apply
-sudo systemctl restart systemd-resolved
-resolvectl status
-```
-Danach Testqueries (SafeSearch/Restricted YouTube, Discord, Steam-Download,
-Adult blockiert) und NetworkManager `ignore-auto-dns` pruefen (war bereits
-gesetzt). FRITZ!Box laeuft weiterhin mit der alten AdGuard-Konfiguration.
+**Status (live seit 2026-12-23):** Auf lion-pc `sudo arch-apply` +
+`systemctl restart systemd-resolved` ausgefuehrt; Backup
+`/var/backups/arch-config/2026-12-23_094050.tar.gz`. `resolvectl status`:
+Globaler DNS-Server `76.76.2.22#1jtd7c1drx4.dns.controld.com` (+ IPv6),
+`+DNSOverTLS`; NetworkManager `ipv4.ignore-auto-dns`/`ipv6.ignore-auto-dns`
+= `yes`. Testqueries auf lion-pc: `discord.com` und
+`store.steampowered.com` loesen normal auf; `pornhub.com`/`betway.com` ->
+`0.0.0.0`/`::`; `www.google.com` -> `forcesafesearch.google.com`;
+`www.youtube.com` -> `restrict.youtube.com`. FRITZ!Box hat ihr eigenes
+Control-D-Endpoint/Profil; lion-pc nutzt seinen Endpoint direkt (DoT).
