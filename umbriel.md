@@ -6,23 +6,73 @@ Zweck: Version, Config-Stand und Upstream-Änderungen für den **Arch-Port**
 > Die NixOS-Version liegt separat unter `xXMortiferusXx/nix-config/umbriel.md`.
 > Dort steht der **NixOS-Pin**; hier steht der **Arch-Stand**. Nicht vermischen.
 
-## Stand 2026-12-22
+## Stand 2026-12-26
 
 | | |
 |---|---|
-| Arch-Paket | `umbriel-git 1:1.1.0.r2043.6290de3-1` (chaotic-aur) |
-| Binary | `umbriel 1.1.0 (v1.1.0-70-g6290de3d7139)` |
+| Arch-Paket | `umbriel-git 1:1.1.0.r2061.206748f-1` (chaotic-aur); Update verfügbar: `1:1.1.0.r2066.4809c22-1` |
+| Binary | `umbriel 1.1.0 (v1.1.0-88-g206748f8f5c5)` |
 | Portal | `xdg-desktop-portal-umbriel-git 1.1.0.r115.7a6ff1c-1`, Frontend `xdg-desktop-portal 1.22.2-1` |
-| Noctalia | `noctalia-git 1:5.8.0.r6684.g454e206eb-1` |
-| Upstream `main` | `6290de3d` |
+| Noctalia | `noctalia-git 1:5.8.0.r6686.g4990542c2-1` |
+| Upstream `main` | `e7d7b6b0` (6 Commits vor dem installierten Binary; chaotic-aur r2066 ist bei `4809c22`, 1 Commit dahinter) |
 | Config-Validierung | `umbriel config validate` → `config: ok` (nex, lion-pc, benny) |
 | Shader-Effekte | deaktiviert (Versuch 2026-11-24 verworfen) |
 | NixOS-Pin | zuletzt geprüft 2026-12-02: `3bb6616` (nix-config) |
 
-Unser Arch-Binary entspricht **Upstream `main`** (`6290de3d`, 2043 Commits,
-0 Commits dahinter). Gegenüber dem letzten Stand in dieser Datei
-(`7964e21`, 2026-12-06) sind **165 Commits** hinzugekommen; `chaotic-aur`
-hat `umbriel-git` inzwischen auf `r2043` neu gebaut.
+Unser Arch-Binary ist **18 Commits vor** dem letzten dokumentierten Stand
+(`6290de3d`, 2026-12-22) und **6 Commits hinter** Upstream `main` (`e7d7b6b0`).
+`chaotic-aur` hat `1:1.1.0.r2066.4809c22-1` bereits gebaut; `checkupdates`
+meldet es als verfügbar. Die laufende Config ist unverändert gültig
+(live = Repo, auf allen drei Hosts `config: ok`).
+
+## Neu im Upstream seit `6290de3d` (bis `e7d7b6b0`, 2026-12-26)
+
+Darin enthalten sind 18 Commits, die bereits im installierten Binary
+(`206748f`) stecken, plus 6 Commits, die noch nicht installiert sind
+(`41d44f8`, `161501e`, `01b92f2`, `0992621`, `4809c22`, `e7d7b6b0`).
+
+- **Config/Defaults**: Default-`corner_radius` für Fenster auf **12** erhöht
+  (unsere `cfg/appearance.toml` hat bereits `corner_radius = 12`).
+  `[general] xwayland_xsettings` ist standardmäßig **aktiv**, teilt Skalierung,
+  Cursor-Theme/-Größe und optional Schrift/Icon-Theme per XSETTINGS an
+  X11-Apps; Schrift/Icon-Theme manuell per `umbriel xwayland-settings
+  "<font>" "<icon-theme>"`. Änderung braucht Session-/Xwayland-Neustart.
+- **IPC/Workspaces**: `workspace-activate <id> <output>` aktiviert einen
+  Workspace per stabiler ID (unabhängig von `back_and_forth`);
+  `umbriel msg actions` listet alle verfügbaren Actions samt Argumenten auf.
+  Tastatur-Verfügbarkeit wird per IPC gemeldet.
+- **Screenshots/Capture**: Region-Größe wird bei der Auswahl angezeigt;
+  Screenshots während Pointer-Lock, Window-Switcher und auf gesperrten
+  Outputs (Lock-Screen-Capture mit `allow_when_locked = true`);
+  Klicks/Drags beim Start der Capture bleiben erhalten.
+  `[[workspace]] block_capture = true` (per Name oder `index`+`output`) und
+  `[[window_rule]] block_capture = true` halten Fenster aus Screenshots/
+  Aufnahmen heraus.
+- **Effects/Appearance**: Glass-Backdrops (`effects/backdrop/glass`),
+  Liquid-Glass-Preset, Multipass-Effects und Layer-Backdrops, geteilter
+  Titlebar-Blur (`include_title_bar`), Per-Window-`backdrop_effect`/
+  `corner_radius` in Window-Rules. Alles optional; unsere `[effects]` bleiben
+  aus (iGPU-Last, siehe unten).
+- **Overview/UI**: Tippen im Overview startet eine Shell-Suche, ohne den
+  Tastaturfokus zu übernehmen; Badges/Titel gleichmäßig gerundet;
+  Shell-Backings überlappen bei Fractional Scales nicht mehr.
+- **Lock/Session**: `session-lock` startet und überwacht jetzt
+  `pollen-greeter` selbst (inkl. Neustartversuchen); `umbriel --greeter
+  /abs/path` ist der separate greetd-Login-Compositor. Named desktop sessions
+  werden unterstützt (Session-Default-Config hat Vorrang vor Paket-Config;
+  `start-umbriel`/Packaging entsprechend). Bei uns keine Lock-/Greeter-Config
+  gesetzt, daher kein Handlungsbedarf.
+- **Input/XWayland**: Tastaturlayout bleibt erhalten, wenn Shell-Panels den
+  Fokus übernehmen; Modifier bleiben beim Drag-and-Drop nicht mehr hängen;
+  Escape bricht Pointer-Drags ab; XWayland-Fixes für XSETTINGS, Syncobj
+  (`syncobj`-Commit ohne Buffer), Fenster-Icons/Fixed-Size-Tools; X11-Apps
+  bekommen Schrift-/Icon-Theme per XSETTINGS.
+
+**Config-Auswirkung:** keine Migration nötig. Live- und Repo-Configs sind
+identisch; `x11_input_allow = true` bleibt bewusst nur auf `nex`; Effects
+bleiben deaktiviert; `corner_radius = 12` war schon gesetzt. Nach dem
+nächsten Paket-Update (`r2066`) einmal neu einloggen und
+`umbriel config validate` auf allen Hosts erneut laufen lassen.
 
 ## Neu im Upstream seit `7964e21` (bis `6290de3d`, 2026-12-22)
 
@@ -124,6 +174,10 @@ Arch-Unterschiede (Stand 2026-12-22):
 | `[effects]` (pulse/glow) | **Verworfen**: iGPU-Last zu hoch, bleibt deaktiviert |
 | Scratchpad Show/Hide/Pin/Stay-up | Optional; wir nutzen bereits `Mod+Tab` + `scratchpad-window-show-*` |
 | `spawn-floating` | Optional; aktuell nicht gebunden |
+| `general.xwayland_xsettings` (Default `true`) | Default lassen; Schrift/Icon-Theme bei Bedarf per `umbriel xwayland-settings` |
+| Glass-Backdrop / Multipass / Layer-Backdrops | Optional; nicht genutzt, `[effects]` bleibt aus |
+| `block_capture` für Workspace/Window-Rule | Verfügbar; aktuell nicht gesetzt |
+| Named sessions / `--greeter` | Für greetd/Packaging; bei unserem Login-Wrapper nicht relevant |
 
 ## Effekte: `appearance` vs. `[effects]`
 
@@ -185,6 +239,13 @@ Anschließend beide Hosts validieren und diese Datei fortschreiben.
 
 ## Historie
 
+- **2026-12-26**: Check; installiert `1.1.0.r2061.206748f` (18 Commits seit
+  `6290de3d`), Upstream `main` `e7d7b6b0` (6 Commits voraus),
+  `chaotic-aur`-Update auf `r2066.4809c22` verfügbar. Neu: Default-
+  `corner_radius=12`, XSETTINGS für XWayland, Glass-/Multipass-Backdrops,
+  Capture-Schutz privat/locked, Overview-Suche, `actions`-IPC, named sessions,
+  `pollen-greeter`-Lock/Greeter, Input-/Syncobj-Fixes. Keine Config-Änderung;
+  live = Repo, alle Hosts `config: ok`. Details oben.
 - **2026-12-22**: Update auf `1.1.0.r2043.6290de3` (= Upstream `main`,
   165 Commits seit `7964e21`). Config-Abgleich: `x11_input_allow = true`
   nur auf nex für Sidekick/XWayland; Workspace-Keybinds auf allen Hosts von
